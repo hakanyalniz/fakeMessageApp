@@ -113,10 +113,20 @@ export function createSettingsApp(onBack: () => void): SettingsHandle {
   });
   wallRemove.addEventListener('click', () => update((s) => { s.wallpaper = undefined; }));
 
+  const wallRow = h(
+    'div',
+    { class: 'set-row wall-row' },
+    h('span', { class: 'set-label' }, 'Home wallpaper'),
+    wallThumb,
+    h('span', { class: 'set-spacer' }),
+    wallBtn,
+    wallRemove,
+  );
+
   body.append(
     section('APPEARANCE'),
     ...themeRows,
-    row('Home wallpaper', wallThumb, h('span', { class: 'set-spacer' }), wallBtn, wallRemove),
+    wallRow,
     h('div', { class: 'set-note' }, 'Pick any image from your computer as the phone\'s home-screen wallpaper.'),
   );
 

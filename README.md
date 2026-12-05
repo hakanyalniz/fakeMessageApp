@@ -8,7 +8,7 @@ position, and fully editable behind the scenes.
 > **Disclaimer:** FakeChat Studio is a simulation tool. Everything created
 > with it is fictional. Please use it responsibly and ethically.
 
-## Features (v0.2.0 — Phase 1 & 2)
+## Features (v0.2.1 — Phase 1 & 2)
 
 - **Phone shell** — a realistic phone centered on a dark-gray stage
   (frosted dark glass and solid black also available). Drag it anywhere by
@@ -17,8 +17,12 @@ position, and fully editable behind the scenes.
   and a battery indicator that reflects the configured level (turns red
   under 15%, shows a green bolt while "charging"). The clock can be frozen
   at any time from Settings.
-- **Home screen** — app grid with a gradient wallpaper. WhatsApp, Settings
-  and About are live; Photos is a placeholder for a future Gallery feature.
+- **Home screen** — app grid with a gradient wallpaper (or any image you
+  pick as wallpaper). WhatsApp, Settings, About and Photos are live.
+- **Photos / Gallery** — every image exchanged in the chat (from either
+  side) appears in the phone's Photos app, newest first. Tap any photo to
+  view it full-screen; close with the ✕, a click on the background, or
+  Escape.
 - **WhatsApp-style chat** — teal header with contact avatar, name and
   status; beige chat background; green (you) and white (them) bubbles;
   per-message timestamps; tick states (sent ✓ / delivered ✓✓ / read ✓✓
@@ -90,6 +94,8 @@ src/
     ├── homescreen.ts  # home screen app grid + wallpaper
     ├── chat.ts        # WhatsApp-style chat app (text + image bubbles)
     ├── profile.ts     # Contact info screen (name, status, photo)
+    ├── gallery.ts     # Photos app — all chat images in a grid
+    ├── lightbox.ts    # full-screen photo viewer
     ├── editsheet.ts   # bottom-sheet message editor (text + image)
     ├── settings.ts    # in-phone Settings app
     └── about.ts       # About app

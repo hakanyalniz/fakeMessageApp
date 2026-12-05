@@ -116,13 +116,14 @@ Data model sketch:
   messages, change side/timestamp/tick state), date separators, WhatsApp
   time formatting, minimal Settings & About apps, background themes
   (gray/frosted/black), localStorage persistence.
-- **Phase 2 — Media & polish** — DONE (v0.2.0)
+- **Phase 2 — Media & polish** — DONE (v0.2.1)
   Image messages from both sides (composer paperclip + edit-sheet image
   field, client-side downsampling to keep localStorage small), contact
   avatar upload, home wallpaper upload from the computer, WhatsApp-style
   image bubbles with overlaid timestamps. Contact editing (name, status,
   photo) moved out of Settings into a Contact info screen opened by
-  tapping the chat header avatar/name.
+  tapping the chat header avatar/name. Full-screen photo viewer (lightbox)
+  and a Photos/Gallery app listing every chat image.
 - **Phase 3 — Settings & About**
   Settings app (time/battery/carrier controls, background themes incl.
   frosted glass), About app, reset/export.

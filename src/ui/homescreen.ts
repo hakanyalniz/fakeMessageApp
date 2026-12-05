@@ -1,5 +1,5 @@
 import { getState } from '../store';
-import { h, icon, toast } from '../dom';
+import { h, icon } from '../dom';
 import {
   icWhatsAppApp,
   icSettingsApp,
@@ -18,7 +18,7 @@ export function createHomeScreen(onOpen: (name: ScreenName) => void): HomeHandle
     { label: 'WhatsApp', cls: 'icon-whatsapp', svg: icWhatsAppApp, run: () => onOpen('chat') },
     { label: 'Settings', cls: 'icon-settings', svg: icSettingsApp, run: () => onOpen('settings') },
     { label: 'About', cls: 'icon-about', svg: icAboutApp, run: () => onOpen('about') },
-    { label: 'Photos', cls: 'icon-deco', svg: icPhotos, run: () => toast('Gallery arrives in a future phase.') },
+    { label: 'Photos', cls: 'icon-deco', svg: icPhotos, run: () => onOpen('gallery') },
   ];
 
   const grid = h('div', { class: 'app-grid' });

@@ -39,6 +39,9 @@ function bubbleEl(m: Message): HTMLElement {
   if (m.text) {
     bubble.append(h('span', { class: 'bubble-text' }, m.text));
   }
+  // Invisible spacer reserves the WhatsApp-style notch so the timestamp
+  // always has its own empty area (text wraps around it on the last line).
+  bubble.append(h('span', { class: 'bubble-meta-spacer' }));
   const meta = h('span', { class: 'bubble-meta' });
   meta.append(h('span', { class: 'bubble-time' }, formatTime(m.timestamp)));
   if (m.side === 'me') {
@@ -54,6 +57,7 @@ export function createChatApp(opts: {
   onEdit: (m: Message) => void;
   onAdd: () => void;
   onProfile: () => void;
+  onImage: (src: string) => void;
 }): ChatHandle {
   let editMode = false;
 
@@ -88,12 +92,17 @@ export function createChatApp(opts: {
   const list = h('div', { class: 'chat-list' });
   const scroll = h('div', { class: 'chat-scroll' }, list);
   scroll.addEventListener('click', (e: MouseEvent) => {
-    if (!editMode) return;
     const bubble = (e.target as HTMLElement).closest<HTMLElement>('.bubble');
     const id = bubble?.dataset.id;
     if (!id) return;
     const m = getState().messages.find((x) => x.id === id);
-    if (m) opts.onEdit(m);
+    if (!m) return;
+    if (editMode) {
+      opts.onEdit(m);
+      return;
+    }
+    // Pristine mode: image bubbles open the full-screen viewer.
+    if (m.image) opts.onImage(m.image);
   });
 
   const textarea = h('textarea', { class: 'comp-text', placeholder: 'Message', rows: '1' });

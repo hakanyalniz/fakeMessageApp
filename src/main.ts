@@ -7,6 +7,8 @@ import { createChatApp } from './ui/chat';
 import { createSettingsApp } from './ui/settings';
 import { createAboutApp } from './ui/about';
 import { createProfileApp } from './ui/profile';
+import { createGalleryApp } from './ui/gallery';
+import { createLightbox } from './ui/lightbox';
 import { createEditSheet } from './ui/editsheet';
 
 const stage = h('div', { class: 'stage', 'data-theme': getState().theme });
@@ -15,6 +17,7 @@ stage.append(phone.el);
 document.getElementById('app')!.append(stage);
 
 const sheet = createEditSheet();
+const lightbox = createLightbox();
 
 const home = createHomeScreen((name) => phone.setScreen(name));
 const chat = createChatApp({
@@ -22,13 +25,15 @@ const chat = createChatApp({
   onEdit: (m) => sheet.open(m),
   onAdd: () => sheet.open(null),
   onProfile: () => phone.setScreen('profile'),
+  onImage: (src) => lightbox.show(src),
 });
 const settings = createSettingsApp(() => phone.setScreen('home'));
 const about = createAboutApp(() => phone.setScreen('home'));
 const profile = createProfileApp(() => phone.setScreen('chat'));
+const gallery = createGalleryApp(() => phone.setScreen('home'), (src) => lightbox.show(src));
 
-phone.screensEl.append(home.el, chat.el, settings.el, about, profile.el);
-phone.screenEl.append(sheet.el);
+phone.screensEl.append(home.el, chat.el, settings.el, about, profile.el, gallery.el);
+phone.screenEl.append(lightbox.el, sheet.el);
 phone.setScreen('home');
 
 phone.indicator.addEventListener('click', () => phone.setScreen('home'));
@@ -39,5 +44,6 @@ subscribe(() => {
   chat.update();
   settings.update();
   profile.update();
+  gallery.update();
   stage.dataset.theme = getState().theme;
 });
