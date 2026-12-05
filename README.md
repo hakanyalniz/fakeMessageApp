@@ -1,0 +1,100 @@
+# FakeChat Studio
+
+A phone-mockup tool with a WhatsApp-style messaging simulation. Build
+realistic-looking chat conversations and device details, then present them
+inside a phone frame that lives on your screen — draggable, resizable in
+position, and fully editable behind the scenes.
+
+> **Disclaimer:** FakeChat Studio is a simulation tool. Everything created
+> with it is fictional. Please use it responsibly and ethically.
+
+## Features (v0.1.0 — Phase 1)
+
+- **Phone shell** — a realistic phone centered on a dark-gray stage
+  (frosted dark glass and solid black also available). Drag it anywhere by
+  its status bar; it stays where you drop it.
+- **Live status bar** — ticking clock, carrier name, signal / Wi-Fi icons,
+  and a battery indicator that reflects the configured level (turns red
+  under 15%, shows a green bolt while "charging"). The clock can be frozen
+  at any time from Settings.
+- **Home screen** — app grid with a gradient wallpaper. WhatsApp, Settings
+  and About are live; Photos is a placeholder for a future Gallery feature.
+- **WhatsApp-style chat** — teal header with contact avatar, name and
+  status; beige chat background; green (you) and white (them) bubbles;
+  per-message timestamps; tick states (sent ✓ / delivered ✓✓ / read ✓✓
+  blue); date separators (Today / Yesterday / DD.MM.YYYY).
+- **Composer** — type and send messages like a real chat. Enter sends,
+  Shift+Enter adds a line break, and the input auto-grows.
+- **Edit mode** — a toggle in the chat header. When on, bubbles get dashed
+  outlines and become clickable: edit the text, swap the sender (You/Them),
+  set the exact sent time, change the tick state, or delete the message.
+  The **+** button creates new messages from either side. When off, the
+  chat is completely pristine — no editing traces visible.
+- **Settings app (inside the phone)** — clock freeze & frozen time, battery
+  level, charging state, carrier, contact name & status, background theme
+  (dark gray / frosted dark glass / solid black), and a full data reset.
+- **About app** — version info, description, and the project disclaimer.
+- **Persistence** — everything is stored locally in your browser
+  (localStorage) and survives refreshes. A "Reset all data" option restores
+  the demo conversation.
+
+## Tech stack
+
+- **TypeScript** (strict) — no framework, no runtime dependencies
+- **Vite** — dev server and production build
+- Hand-written CSS and original SVG icons (no third-party assets)
+
+## Getting started
+
+Requires [Node.js](https://nodejs.org) 18+.
+
+```bash
+npm install        # install dev dependencies
+npm run dev        # start the dev server (default: http://localhost:5173)
+```
+
+Production build:
+
+```bash
+npm run build      # type-check + bundle into dist/
+npm run preview    # serve the production build locally
+```
+
+> **Windows note:** if PowerShell's execution policy blocks `npm.ps1`,
+> call `npm.cmd` instead.
+
+## Project structure
+
+```
+src/
+├── main.ts          # entry: stage + phone + screen wiring
+├── style.css        # all styling (stage themes, phone, apps, sheet)
+├── types.ts         # shared type definitions
+├── store.ts         # state, localStorage persistence, pub/sub
+├── format.ts        # WhatsApp-style time/date formatting helpers
+├── dom.ts           # tiny DOM builder + toast helper
+├── icons.ts         # original hand-drawn SVG icons
+└── ui/
+    ├── phone.ts       # phone shell, screens, drag handling
+    ├── statusbar.ts   # clock / carrier / battery status bar
+    ├── homescreen.ts  # home screen app grid
+    ├── chat.ts        # WhatsApp-style chat app
+    ├── editsheet.ts   # bottom-sheet message editor
+    ├── settings.ts    # in-phone Settings app
+    └── about.ts       # About app
+```
+
+## Roadmap
+
+- **Phase 2 — Media & polish:** image messages from both sides, avatar
+  uploads (own + contact), home wallpaper upload, styling pass.
+- **Phase 3 — Settings & About expansion:** JSON export/import, more
+  device options.
+- **Phase 4 — Extras:** multiple conversations, typing indicators,
+  read-receipt simulation, PNG export, more phone models, sound effects.
+- **Future idea — Folder-backed Gallery:** select a folder on your
+  computer and browse its images from the phone's Photos app
+  (File System Access API, with a file-picker fallback).
+
+See [PROJECT_DRAFT.md](PROJECT_DRAFT.md) for the full design document and
+the history of locked-in decisions.

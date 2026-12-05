@@ -1,0 +1,144 @@
+import { getState, update, resetAll } from '../store';
+import { h, icon } from '../dom';
+import { icBack } from '../icons';
+import type { BackgroundTheme } from '../types';
+
+export interface SettingsHandle {
+  el: HTMLElement;
+  update: () => void;
+}
+
+const THEMES: { id: BackgroundTheme; label: string; swatch: string }[] = [
+  { id: 'gray', label: 'Dark gray', swatch: '#2b2d31' },
+  { id: 'frosted', label: 'Frosted dark glass', swatch: 'linear-gradient(135deg,#1d4438,#233a5c,#3d2350)' },
+  { id: 'black', label: 'Solid black', swatch: '#0a0a0b' },
+];
+
+export function createSettingsApp(onBack: () => void): SettingsHandle {
+  const backBtn = h('button', { class: 'head-btn', type: 'button', title: 'Back' }, icon(icBack));
+  backBtn.addEventListener('click', onBack);
+  const header = h('div', { class: 'app-header' }, backBtn, h('div', { class: 'head-title' }, 'Settings'));
+
+  const body = h('div', { class: 'set-body' });
+
+  function section(label: string): HTMLElement {
+    return h('div', { class: 'set-section' }, label);
+  }
+
+  function row(labelText: string, ...controls: (Node | string)[]): HTMLElement {
+    return h('div', { class: 'set-row' }, h('span', { class: 'set-label' }, labelText), ...controls);
+  }
+
+  function textInput(get: () => string, set: (v: string) => void, placeholder = ''): HTMLInputElement {
+    const input = h('input', { class: 'set-input', type: 'text', placeholder });
+    input.value = get();
+    input.addEventListener('input', () => set(input.value));
+    return input;
+  }
+
+  function toggle(get: () => boolean, set: (v: boolean) => void): { label: HTMLElement; input: HTMLInputElement } {
+    const input = h('input', { type: 'checkbox' });
+    input.checked = get();
+    input.addEventListener('change', () => set(input.checked));
+    const knob = h('span', { class: 'slider' });
+    const label = h('label', { class: 'switch' }, input, knob);
+    return { label, input };
+  }
+
+  // --- Status bar ---
+  const freeze = toggle(
+    () => getState().device.clockFrozen,
+    (v) => update((s) => { s.device.clockFrozen = v; }),
+  );
+  const frozenTime = h('input', { class: 'set-input', type: 'time' });
+  frozenTime.value = getState().device.frozenTime;
+  frozenTime.addEventListener('input', () => update((s) => { s.device.frozenTime = frozenTime.value; }));
+
+  const batteryRange = h('input', { class: 'set-range', type: 'range', min: '0', max: '100' });
+  const batteryVal = h('span', { class: 'set-val' });
+  batteryRange.addEventListener('input', () => {
+    batteryVal.textContent = `${batteryRange.value}%`;
+    update((s) => { s.device.battery = Number(batteryRange.value); });
+  });
+
+  const charging = toggle(
+    () => getState().device.charging,
+    (v) => update((s) => { s.device.charging = v; }),
+  );
+  const carrier = textInput(
+    () => getState().device.carrier,
+    (v) => update((s) => { s.device.carrier = v; }),
+    'e.g. Turkcell',
+  );
+
+  body.append(
+    section('STATUS BAR'),
+    row('Freeze clock', freeze.label),
+    row('Frozen time', frozenTime),
+    row('Battery', batteryRange, batteryVal),
+    row('Charging', charging.label),
+    row('Carrier', carrier),
+  );
+
+  // --- Contact ---
+  const cName = textInput(
+    () => getState().contact.name,
+    (v) => update((s) => { s.contact.name = v; }),
+  );
+  const cStatus = textInput(
+    () => getState().contact.status,
+    (v) => update((s) => { s.contact.status = v; }),
+    'online',
+  );
+
+  body.append(
+    section('CONTACT'),
+    row('Name', cName),
+    row('Status', cStatus),
+  );
+
+  // --- Appearance ---
+  const themeInputs: HTMLInputElement[] = [];
+  const themeRows: HTMLElement[] = [];
+  for (const t of THEMES) {
+    const radio = h('input', { type: 'radio', name: 'theme' });
+    radio.value = t.id;
+    radio.checked = getState().theme === t.id;
+    radio.addEventListener('change', () => update((s) => { s.theme = t.id; }));
+    themeInputs.push(radio);
+    const swatch = h('span', { class: 'theme-swatch' });
+    swatch.style.background = t.swatch;
+    themeRows.push(row(t.label, h('span', { class: 'set-spacer' }), swatch, radio));
+  }
+  body.append(section('APPEARANCE'), ...themeRows);
+
+  // --- Data ---
+  const resetBtn = h('button', { class: 'btn btn-danger set-reset', type: 'button' }, 'Reset all data');
+  resetBtn.addEventListener('click', () => {
+    if (window.confirm('Reset all data? This restores the demo conversation and settings.')) resetAll();
+  });
+  body.append(
+    section('DATA'),
+    resetBtn,
+    h('div', { class: 'set-note' }, 'Everything is stored locally in your browser.'),
+  );
+
+  function sync(): void {
+    const { device, contact, theme } = getState();
+    if (document.activeElement !== freeze.input) freeze.input.checked = device.clockFrozen;
+    if (document.activeElement !== frozenTime) frozenTime.value = device.frozenTime;
+    if (document.activeElement !== batteryRange) batteryRange.value = String(device.battery);
+    batteryVal.textContent = `${device.battery}%`;
+    if (document.activeElement !== charging.input) charging.input.checked = device.charging;
+    if (document.activeElement !== carrier) carrier.value = device.carrier;
+    if (document.activeElement !== cName) cName.value = contact.name;
+    if (document.activeElement !== cStatus) cStatus.value = contact.status;
+    for (const r of themeInputs) r.checked = r.value === theme;
+  }
+  sync();
+
+  return {
+    el: h('div', { class: 'screen settings', 'data-name': 'settings' }, header, body),
+    update: sync,
+  };
+}

@@ -1,0 +1,183 @@
+# Project Plan — "FakeChat Studio" (working title)
+
+A web-based tool that renders a realistic phone mockup containing a fully
+editable messaging-app simulation. Everything visible (messages, images,
+profile, status bar, timestamps, wallpapers) can be crafted by the user,
+making it suitable for mockups, demos, content creation, or pranks.
+
+> Status: **Approved direction** — key decisions locked (see §7).
+> Next step: scaffold Phase 1.
+
+---
+
+## 1. Core Concept
+
+- The screen shows a **phone mockup centered in the browser window**.
+- The phone is **draggable** by grabbing its top part (the status bar area).
+- Inside the phone runs a simulated **mobile OS** with:
+  - a **home screen** (with wallpaper),
+  - a **messaging app** (the star of the show),
+  - a **settings app**,
+  - an **about app**.
+
+## 2. Feature Breakdown
+
+### 2.1 Phone shell
+| Feature | Details |
+|---|---|
+| Centered phone frame | Realistic device bezel, rounded corners, notch/punch-hole optional |
+| Draggable | Click-and-drag on the top part of the phone (status bar) |
+| Status bar | Live clock (simulated), battery level, signal/Wi-Fi icons — all editable |
+| Home screen | Wallpaper (user-selectable image from computer), app icons |
+| App switching | Tap icons to open/close apps; back gesture or button to return home |
+
+### 2.2 Messaging app
+- **Two-sided conversation**: messages can be added as "me" (right side) or
+  "them" (left side), rendered like a real chat (WhatsApp/iMessage style).
+- **Message composer**: text input; also supports attaching **images** from
+  either side.
+- **Edit any message**: long-press / context menu to edit content, change the
+  sent time (absolute or relative, e.g. "5m ago"), delete, or swap sender.
+- **Typing indicators / read receipts** (optional, phase 2): "typing…",
+  double-check marks, "last seen" text.
+- **Conversation list screen** (optional, phase 2): multiple chats, each with
+  its own contact.
+- **Contact profile**: name, avatar (upload from computer), phone number,
+  status text — editable.
+- **Your own profile**: name, avatar (upload), phone number.
+
+### 2.3 Settings app
+- Toggle/adjust: status bar time (manual or "real time"), battery %, battery
+  icon state (charging), carrier name, network type (LTE/5G/Wi-Fi).
+- Wallpaper picker for the home screen (and possibly per-chat wallpapers).
+- Background theme for the area *outside* the phone:
+  - **Dark gray (default)**
+  - **Frosted dark glass** (blurred/translucent panel look)
+  - (future: solid colors, gradients, custom image)
+- Phone model/frame style (phase 2).
+- Reset / clear conversation data.
+
+### 2.4 About app
+- App name, version, short description.
+- Credits / author, maybe a changelog or "tips" section.
+
+## 3. Visual Design Notes
+
+- **Outside the phone**: default dark gray; optional frosted dark glass
+  (e.g., `backdrop-filter: blur()` over a subtle gradient).
+- **Phone**: centered by default; drag via top region only, so accidental
+  drags don't happen while using apps.
+- **Messaging app UI**: should closely mimic a mainstream messenger so the
+  output looks convincing — bubble shapes, colors, spacing, font sizes.
+- **Animations**: subtle app open/close transitions (scale/fade), typing
+  indicator pulse, message send animation.
+
+## 4. Proposed Tech Stack
+
+| Concern | Choice | Why |
+|---|---|---|
+| App type | **Single-page web app (SPA)** | Matches the browser-based vision; easy to share |
+| Language | **Modern TypeScript** (ES2022+, strict mode) | Decided — no framework for now |
+| Framework | **None** — vanilla TS with small view helpers | Decided; move to React later *if* complexity demands |
+| Build tool | **Vite** (vanilla-ts template) | Fast dev server, native TS, zero config |
+| State | Plain module store + `localStorage` persistence | Conversations/settings survive refresh |
+| Styling | Plain CSS (one file per component area) | No dependencies, full control over chat visuals |
+| Images | File inputs → downscaled data URLs | "Select file from computer" requirement |
+| Export | Optional later: PNG snapshot of the phone | Useful for mockups |
+
+Alternative if you'd rather ship a desktop/mobile app later: wrap with
+Electron or Capacitor — keeping it web-first keeps that door open.
+
+## 5. Suggested Architecture (logical)
+
+```
+App (browser)
+├── Stage            ← background theme + phone positioning
+│   └── PhoneShell   ← bezel, status bar, drag handling
+│       ├── HomeScreen      ← wallpaper, app icons
+│       ├── MessagingApp    ← chat list, conversation, composer
+│       ├── SettingsApp     ← all configurables
+│       └── AboutApp
+└── Store            ← conversations, profiles, device settings, theme
+```
+
+Data model sketch:
+- `Profile { name, avatar, phone, status }` (self + contact)
+- `Message { id, side, type: text|image, content, timestamp, edited? }`
+- `DeviceSettings { time, battery, charging, carrier, network }`
+- `AppearanceSettings { backgroundTheme, homeWallpaper, frameStyle }`
+
+## 6. Phased Build Plan
+
+- **Phase 1 — Phone shell + core chat (MVP)** — DONE (v0.1.0)
+  Centered draggable phone, status bar (editable time/battery/carrier,
+  ticking clock with freeze toggle), home screen, WhatsApp-styled messaging
+  app with two-sided text messages + composer, edit mode (edit/add/delete
+  messages, change side/timestamp/tick state), date separators, WhatsApp
+  time formatting, minimal Settings & About apps, background themes
+  (gray/frosted/black), localStorage persistence.
+- **Phase 2 — Media & polish**
+  Image messages from both sides, avatar uploads (own + contact),
+  home wallpaper upload, chat bubbles styling pass, transitions.
+- **Phase 3 — Settings & About**
+  Settings app (time/battery/carrier controls, background themes incl.
+  frosted glass), About app, reset/export.
+- **Phase 4 — Extras (nice-to-haves)**
+  Multiple conversations, typing indicators, read receipts, PNG export,
+  more phone models, sound effects.
+- **Future idea — Folder-backed Gallery app** *(proposed 2026-12-05)*
+  The user selects a folder on their computer (via the File System Access
+  API, `showDirectoryPicker`), and the images inside it can be viewed from
+  the Gallery (Photos) app on the phone's home screen — turning the fake
+  phone's gallery into a real, personal image viewer for mockups. The
+  Photos icon already sits on the home screen as a placeholder; browser
+  support for directory picking is Chromium-based browsers only, with a
+  plain file-picker fallback elsewhere.
+
+## 7. Locked Decisions
+
+1. **Visual style: WhatsApp** — emulate WhatsApp's look (green bubbles for
+   "me", white/gray for "them", header with avatar + contact name, double
+   checkmarks, distinctive composer bar). Telegram/iMessage styles are a
+   possible future theme, not phase 1.
+2. **Drag: phone moves and stays** where dropped. No snap-back. Drag handle
+   is the top/status-bar area only.
+3. **Chat look: pristine** — editing happens in a dedicated **edit mode**
+   (toggle). When edit mode is off, bubbles are click-inert and the chat
+   looks exactly like a real WhatsApp conversation.
+4. **Settings: inside the phone only** — no outside toolbar. All
+   configurables (time, battery, carrier, themes, wallpapers, profiles)
+   live in the in-phone Settings app.
+5. **TypeScript, vanilla, modern** — Vite vanilla-ts template, strict TS,
+   no framework. React only if we hit real complexity limits.
+6. **Behavior: illusion-first, with real app-like behavior where cheap.**
+   Specifically: messages persist and render instantly; composer auto-grows;
+   timestamps format like WhatsApp ("HH:MM", "Yesterday", day names);
+   date separators between day groups; tick states (sent → delivered →
+   read) settable per message; avatar initials fallback. Explicitly *out of
+   scope* for now: auto-replies, typing simulation, search, groups,
+   voice notes.
+
+## 8. Finalized Details (agreed 2026-12-05)
+
+- **Clock**: ticks forward from the set time by default, with a "freeze"
+  toggle in Settings. *(Agreed: toggle option.)*
+- **Conversations**: single chat with one contact in Phase 1; chat-list
+  screen with multiple chats expands later. *(Agreed.)*
+- **JSON export/import**: included, Phase 3–4. *(Agreed.)*
+- **Disclaimer**: subtle "simulation tool" note in the About app. *(Agreed.)*
+- **Phase 1 now also includes minimal Settings & About apps** so the phone
+  is coherent from the start (full settings depth — wallpapers, avatar
+  uploads, image messages — remains Phase 2).
+
+## 8. Risks / Considerations
+
+- **Realism vs. effort**: convincing chat UIs are detail-heavy; start with
+  one reference style and iterate.
+- **Drag + app interaction conflict**: restrict drag handle to the status
+  bar; make sure taps inside apps aren't eaten by drag logic.
+- **Image storage**: large photos in localStorage can exceed ~5 MB quota;
+  plan for IndexedDB or downscaled uploads if this bites.
+- **Ethics note**: tools like this can be misused (fabricated screenshots).
+  Consider an "About" disclaimer and/or a subtle watermark toggle — your
+  call.
