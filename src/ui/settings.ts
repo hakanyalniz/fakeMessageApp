@@ -1,6 +1,7 @@
 import { getState, update, resetAll } from '../store';
 import { h, icon } from '../dom';
 import { icBack } from '../icons';
+import { pickImage, compressImage } from '../image';
 import type { BackgroundTheme } from '../types';
 
 export interface SettingsHandle {
@@ -80,23 +81,6 @@ export function createSettingsApp(onBack: () => void): SettingsHandle {
     row('Carrier', carrier),
   );
 
-  // --- Contact ---
-  const cName = textInput(
-    () => getState().contact.name,
-    (v) => update((s) => { s.contact.name = v; }),
-  );
-  const cStatus = textInput(
-    () => getState().contact.status,
-    (v) => update((s) => { s.contact.status = v; }),
-    'online',
-  );
-
-  body.append(
-    section('CONTACT'),
-    row('Name', cName),
-    row('Status', cStatus),
-  );
-
   // --- Appearance ---
   const themeInputs: HTMLInputElement[] = [];
   const themeRows: HTMLElement[] = [];
@@ -110,7 +94,31 @@ export function createSettingsApp(onBack: () => void): SettingsHandle {
     swatch.style.background = t.swatch;
     themeRows.push(row(t.label, h('span', { class: 'set-spacer' }), swatch, radio));
   }
-  body.append(section('APPEARANCE'), ...themeRows);
+
+  const wallThumb = h('img', { class: 'wall-thumb', alt: 'Wallpaper preview' });
+  const wallBtn = h('button', { class: 'btn btn-ghost', type: 'button' }, 'Choose…');
+  const wallRemove = h('button', { class: 'btn btn-danger', type: 'button' }, 'Remove');
+
+  wallBtn.addEventListener('click', async () => {
+    const file = await pickImage();
+    if (!file) return;
+    try {
+      const data = await compressImage(file, 1600, 0.85);
+      update((s) => { s.wallpaper = data; });
+    } catch (err) {
+      wallBtn.textContent = 'Try another image';
+      window.setTimeout(() => { wallBtn.textContent = 'Choose…'; }, 1600);
+      void err;
+    }
+  });
+  wallRemove.addEventListener('click', () => update((s) => { s.wallpaper = undefined; }));
+
+  body.append(
+    section('APPEARANCE'),
+    ...themeRows,
+    row('Home wallpaper', wallThumb, h('span', { class: 'set-spacer' }), wallBtn, wallRemove),
+    h('div', { class: 'set-note' }, 'Pick any image from your computer as the phone\'s home-screen wallpaper.'),
+  );
 
   // --- Data ---
   const resetBtn = h('button', { class: 'btn btn-danger set-reset', type: 'button' }, 'Reset all data');
@@ -124,16 +132,22 @@ export function createSettingsApp(onBack: () => void): SettingsHandle {
   );
 
   function sync(): void {
-    const { device, contact, theme } = getState();
+    const { device, theme, wallpaper } = getState();
     if (document.activeElement !== freeze.input) freeze.input.checked = device.clockFrozen;
     if (document.activeElement !== frozenTime) frozenTime.value = device.frozenTime;
     if (document.activeElement !== batteryRange) batteryRange.value = String(device.battery);
     batteryVal.textContent = `${device.battery}%`;
     if (document.activeElement !== charging.input) charging.input.checked = device.charging;
     if (document.activeElement !== carrier) carrier.value = device.carrier;
-    if (document.activeElement !== cName) cName.value = contact.name;
-    if (document.activeElement !== cStatus) cStatus.value = contact.status;
     for (const r of themeInputs) r.checked = r.value === theme;
+    if (wallpaper) {
+      wallThumb.src = wallpaper;
+      wallThumb.hidden = false;
+      wallRemove.hidden = false;
+    } else {
+      wallThumb.hidden = true;
+      wallRemove.hidden = true;
+    }
   }
   sync();
 

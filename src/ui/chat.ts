@@ -1,8 +1,9 @@
 import type { Message } from '../types';
 import { getState, addMessage } from '../store';
-import { clear, h, icon } from '../dom';
+import { clear, h, icon, toast } from '../dom';
 import { formatTime, dayLabel, sameDay } from '../format';
-import { icBack, icPencil, icPlus, icSend, icTick1, icTick2 } from '../icons';
+import { icBack, icPencil, icPlus, icSend, icTick1, icTick2, icClip } from '../icons';
+import { pickImage, compressImage } from '../image';
 
 export interface ChatHandle {
   el: HTMLElement;
@@ -11,7 +12,7 @@ export interface ChatHandle {
 
 const AVATAR_COLORS = ['#6a9c89', '#a38bc7', '#c78b8b', '#8ba3c7', '#c7b28b'];
 
-function initials(name: string): string {
+export function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return '?';
   return parts
@@ -20,7 +21,7 @@ function initials(name: string): string {
     .join('');
 }
 
-function avatarColor(name: string): string {
+export function avatarColor(name: string): string {
   let sum = 0;
   for (const ch of name) sum += ch.codePointAt(0) ?? 0;
   return AVATAR_COLORS[sum % AVATAR_COLORS.length]!;
@@ -28,8 +29,16 @@ function avatarColor(name: string): string {
 
 function bubbleEl(m: Message): HTMLElement {
   const row = h('div', { class: `msg-row ${m.side}` });
-  const bubble = h('div', { class: `bubble ${m.side}`, 'data-id': m.id });
-  bubble.append(h('span', { class: 'bubble-text' }, m.text));
+  const bubble = h('div', {
+    class: `bubble ${m.side}${m.image ? ' image' : ''}${m.image && !m.text ? ' only-img' : ''}`,
+    'data-id': m.id,
+  });
+  if (m.image) {
+    bubble.append(h('img', { class: 'bubble-img', src: m.image, alt: 'Shared photo' }));
+  }
+  if (m.text) {
+    bubble.append(h('span', { class: 'bubble-text' }, m.text));
+  }
   const meta = h('span', { class: 'bubble-meta' });
   meta.append(h('span', { class: 'bubble-time' }, formatTime(m.timestamp)));
   if (m.side === 'me') {
@@ -44,15 +53,19 @@ export function createChatApp(opts: {
   onBack: () => void;
   onEdit: (m: Message) => void;
   onAdd: () => void;
+  onProfile: () => void;
 }): ChatHandle {
   let editMode = false;
 
   const backBtn = h('button', { class: 'head-btn', type: 'button', title: 'Back' }, icon(icBack));
   backBtn.addEventListener('click', opts.onBack);
 
-  const avatarEl = h('div', { class: 'avatar' });
+  const avatarEl = h('div', { class: 'avatar', title: 'Contact info' });
   const nameEl = h('div', { class: 'head-name' });
   const statusEl = h('div', { class: 'head-status' });
+  const headInfo = h('div', { class: 'head-info', title: 'Contact info' }, nameEl, statusEl);
+  avatarEl.addEventListener('click', opts.onProfile);
+  headInfo.addEventListener('click', opts.onProfile);
 
   const addBtn = h('button', { class: 'head-btn', type: 'button', title: 'New message' }, icon(icPlus));
   addBtn.addEventListener('click', opts.onAdd);
@@ -68,7 +81,7 @@ export function createChatApp(opts: {
     { class: 'app-header chat-header' },
     backBtn,
     avatarEl,
-    h('div', { class: 'head-info' }, nameEl, statusEl),
+    headInfo,
     h('div', { class: 'head-actions' }, addBtn, editBtn),
   );
 
@@ -84,6 +97,7 @@ export function createChatApp(opts: {
   });
 
   const textarea = h('textarea', { class: 'comp-text', placeholder: 'Message', rows: '1' });
+  const attachBtn = h('button', { class: 'comp-attach', type: 'button', title: 'Send a photo' }, icon(icClip));
   const sendBtn = h('button', { class: 'comp-send', type: 'button', title: 'Send' }, icon(icSend));
 
   function autoGrow(): void {
@@ -108,10 +122,21 @@ export function createChatApp(opts: {
   }
   sendBtn.addEventListener('click', send);
 
+  attachBtn.addEventListener('click', async () => {
+    const file = await pickImage();
+    if (!file) return;
+    try {
+      const data = await compressImage(file);
+      addMessage('me', '', Date.now(), 'sent', data);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Could not attach that image.');
+    }
+  });
+
   const composer = h(
     'div',
     { class: 'composer' },
-    h('div', { class: 'comp-input' }, textarea),
+    h('div', { class: 'comp-input' }, attachBtn, textarea),
     sendBtn,
   );
 
@@ -127,8 +152,13 @@ export function createChatApp(opts: {
     const { messages, contact } = getState();
     nameEl.textContent = contact.name;
     statusEl.textContent = contact.status;
-    avatarEl.textContent = initials(contact.name);
-    avatarEl.style.background = avatarColor(contact.name);
+    if (contact.avatar) {
+      avatarEl.textContent = '';
+      avatarEl.style.background = `center/cover url("${contact.avatar}")`;
+    } else {
+      avatarEl.style.background = avatarColor(contact.name);
+      avatarEl.textContent = initials(contact.name);
+    }
 
     clear(list);
     const sorted = [...messages].sort((a, b) => a.timestamp - b.timestamp);

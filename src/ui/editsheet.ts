@@ -1,7 +1,8 @@
 import type { Message, Side, Tick } from '../types';
 import { update, addMessage, deleteMessage } from '../store';
-import { h } from '../dom';
+import { h, toast } from '../dom';
 import { toLocalInput, fromLocalInput } from '../format';
+import { pickImage, compressImage } from '../image';
 
 export interface EditSheet {
   el: HTMLElement;
@@ -13,6 +14,7 @@ export function createEditSheet(): EditSheet {
   let editingId: string | null = null;
   let side: Side = 'them';
   let tick: Tick = 'sent';
+  let image: string | undefined;
 
   const title = h('div', { class: 'sheet-title' }, 'Edit message');
 
@@ -20,7 +22,7 @@ export function createEditSheet(): EditSheet {
   const themBtn = h('button', { type: 'button' }, 'Them');
   const seg = h('div', { class: 'seg' }, youBtn, themBtn);
 
-  const textArea = h('textarea', { rows: '3', placeholder: 'Message text' });
+  const textArea = h('textarea', { rows: '3', placeholder: 'Message text (optional if there is an image)' });
   const timeInput = h('input', { type: 'datetime-local' });
 
   const tickSel = h(
@@ -43,6 +45,47 @@ export function createEditSheet(): EditSheet {
   youBtn.addEventListener('click', () => { side = 'me'; refreshSeg(); });
   themBtn.addEventListener('click', () => { side = 'them'; refreshSeg(); });
 
+  // --- image field ---
+  const imgPreview = h('img', { class: 'sheet-img-preview', alt: 'Image preview' });
+  const imgChoose = h('button', { class: 'btn btn-ghost', type: 'button' }, 'Choose image…');
+  const imgRemove = h('button', { class: 'btn btn-danger', type: 'button' }, 'Remove');
+
+  function refreshImg(): void {
+    if (image) {
+      imgPreview.src = image;
+      imgPreview.hidden = false;
+      imgRemove.hidden = false;
+      imgChoose.textContent = 'Replace image…';
+    } else {
+      imgPreview.hidden = true;
+      imgRemove.hidden = true;
+      imgChoose.textContent = 'Choose image…';
+    }
+  }
+
+  imgChoose.addEventListener('click', async () => {
+    const file = await pickImage();
+    if (!file) return;
+    try {
+      image = await compressImage(file);
+      refreshImg();
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Could not read that image.');
+    }
+  });
+  imgRemove.addEventListener('click', () => {
+    image = undefined;
+    refreshImg();
+  });
+
+  const imageField = h(
+    'div',
+    { class: 'sheet-field' },
+    h('div', { class: 'f' }, 'IMAGE'),
+    imgPreview,
+    h('div', { class: 'sheet-img-actions' }, imgChoose, imgRemove),
+  );
+
   const delBtn = h('button', { class: 'btn btn-danger', type: 'button' }, 'Delete');
   const cancelBtn = h('button', { class: 'btn btn-ghost', type: 'button' }, 'Cancel');
   const saveBtn = h('button', { class: 'btn btn-primary', type: 'button' }, 'Save');
@@ -55,6 +98,7 @@ export function createEditSheet(): EditSheet {
     seg,
     h('div', { class: 'f' }, 'MESSAGE'),
     textArea,
+    imageField,
     h('div', { class: 'f' }, 'SENT TIME'),
     timeInput,
     tickField,
@@ -72,12 +116,14 @@ export function createEditSheet(): EditSheet {
     editingId = m?.id ?? null;
     side = m?.side ?? 'them';
     tick = m?.tick ?? 'sent';
+    image = m?.image;
     title.textContent = m ? 'Edit message' : 'New message';
     textArea.value = m?.text ?? '';
     timeInput.value = toLocalInput(m?.timestamp ?? Date.now());
     tickSel.value = tick;
     delBtn.hidden = !m;
     refreshSeg();
+    refreshImg();
     overlay.classList.add('open');
     sheet.classList.add('open');
     textArea.focus();
@@ -93,7 +139,8 @@ export function createEditSheet(): EditSheet {
 
   saveBtn.addEventListener('click', () => {
     const text = textArea.value.trim();
-    if (!text) {
+    if (!text && !image) {
+      toast('Add some text or an image first.');
       textArea.focus();
       return;
     }
@@ -106,10 +153,11 @@ export function createEditSheet(): EditSheet {
           m.side = side;
           m.timestamp = timestamp;
           m.tick = tick;
+          m.image = image;
         }
       });
     } else {
-      addMessage(side, text, timestamp, tick);
+      addMessage(side, text, timestamp, tick, image);
     }
     close();
   });

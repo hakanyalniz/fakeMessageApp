@@ -8,7 +8,7 @@ position, and fully editable behind the scenes.
 > **Disclaimer:** FakeChat Studio is a simulation tool. Everything created
 > with it is fictional. Please use it responsibly and ethically.
 
-## Features (v0.1.0 — Phase 1)
+## Features (v0.2.0 — Phase 1 & 2)
 
 - **Phone shell** — a realistic phone centered on a dark-gray stage
   (frosted dark glass and solid black also available). Drag it anywhere by
@@ -23,6 +23,13 @@ position, and fully editable behind the scenes.
   status; beige chat background; green (you) and white (them) bubbles;
   per-message timestamps; tick states (sent ✓ / delivered ✓✓ / read ✓✓
   blue); date separators (Today / Yesterday / DD.MM.YYYY).
+- **Image messages** — send photos from either side: the paperclip in the
+  composer attaches a photo instantly, and the edit sheet can add, replace
+  or remove images on any message (with optional captions). Images are
+  downsampled in your browser before storage, so nothing leaves your
+  computer.
+- **Contact info screen** — tap the avatar or name in the chat header to
+  edit the contact's name, status and profile photo (upload or remove).
 - **Composer** — type and send messages like a real chat. Enter sends,
   Shift+Enter adds a line break, and the input auto-grows.
 - **Edit mode** — a toggle in the chat header. When on, bubbles get dashed
@@ -31,8 +38,9 @@ position, and fully editable behind the scenes.
   The **+** button creates new messages from either side. When off, the
   chat is completely pristine — no editing traces visible.
 - **Settings app (inside the phone)** — clock freeze & frozen time, battery
-  level, charging state, carrier, contact name & status, background theme
-  (dark gray / frosted dark glass / solid black), and a full data reset.
+  level, charging state, carrier, background theme (dark gray / frosted
+  dark glass / solid black), **home wallpaper from your computer** (any
+  image, shown behind the home-screen app grid), and a full data reset.
 - **About app** — version info, description, and the project disclaimer.
 - **Persistence** — everything is stored locally in your browser
   (localStorage) and survives refreshes. A "Reset all data" option restores
@@ -71,23 +79,26 @@ src/
 ├── style.css        # all styling (stage themes, phone, apps, sheet)
 ├── types.ts         # shared type definitions
 ├── store.ts         # state, localStorage persistence, pub/sub
+├── assets.ts        # original built-in demo image (SVG data URL)
+├── image.ts         # image picking + client-side downsampling
 ├── format.ts        # WhatsApp-style time/date formatting helpers
 ├── dom.ts           # tiny DOM builder + toast helper
 ├── icons.ts         # original hand-drawn SVG icons
 └── ui/
     ├── phone.ts       # phone shell, screens, drag handling
     ├── statusbar.ts   # clock / carrier / battery status bar
-    ├── homescreen.ts  # home screen app grid
-    ├── chat.ts        # WhatsApp-style chat app
-    ├── editsheet.ts   # bottom-sheet message editor
+    ├── homescreen.ts  # home screen app grid + wallpaper
+    ├── chat.ts        # WhatsApp-style chat app (text + image bubbles)
+    ├── profile.ts     # Contact info screen (name, status, photo)
+    ├── editsheet.ts   # bottom-sheet message editor (text + image)
     ├── settings.ts    # in-phone Settings app
     └── about.ts       # About app
 ```
 
 ## Roadmap
 
-- **Phase 2 — Media & polish:** image messages from both sides, avatar
-  uploads (own + contact), home wallpaper upload, styling pass.
+- ~~**Phase 2 — Media & polish:** image messages from both sides, avatar
+  uploads, home wallpaper upload, styling pass.~~ **Done in v0.2.0.**
 - **Phase 3 — Settings & About expansion:** JSON export/import, more
   device options.
 - **Phase 4 — Extras:** multiple conversations, typing indicators,

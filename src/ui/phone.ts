@@ -2,7 +2,7 @@ import { h } from '../dom';
 import { createStatusBar } from './statusbar';
 import type { StatusBar } from './statusbar';
 
-export type ScreenName = 'home' | 'chat' | 'settings' | 'about';
+export type ScreenName = 'home' | 'chat' | 'settings' | 'about' | 'profile';
 
 export interface Phone {
   el: HTMLElement;

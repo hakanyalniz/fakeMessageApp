@@ -91,3 +91,7 @@ export const icClock = svg(
   '<circle cx="12" cy="12" r="8.6" stroke="currentColor" stroke-width="1.7"/>' +
     '<path d="M12 7.2V12l3.2 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
 );
+
+export const icClip = svg(
+  '<path d="M20.4 11.6 12 20a5.4 5.4 0 0 1-7.6-7.6l8.4-8.4a3.6 3.6 0 0 1 5.1 5.1l-8.4 8.4a1.8 1.8 0 0 1-2.5-2.5l7.7-7.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+);

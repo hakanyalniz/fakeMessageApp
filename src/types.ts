@@ -8,6 +8,7 @@ export interface Message {
   text: string;
   timestamp: number;
   tick: Tick;
+  image?: string; // data URL
 }
 
 export interface DeviceSettings {
@@ -21,6 +22,7 @@ export interface DeviceSettings {
 export interface Profile {
   name: string;
   status: string;
+  avatar?: string; // data URL
 }
 
 export interface AppState {
@@ -28,4 +30,5 @@ export interface AppState {
   device: DeviceSettings;
   contact: Profile;
   theme: BackgroundTheme;
+  wallpaper?: string; // data URL for the home screen
 }
