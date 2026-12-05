@@ -124,9 +124,13 @@ Data model sketch:
   photo) moved out of Settings into a Contact info screen opened by
   tapping the chat header avatar/name. Full-screen photo viewer (lightbox)
   and a Photos/Gallery app listing every chat image.
-- **Phase 3 — Settings & About**
+- **Phase 3 — Settings & About** — DONE (v0.3.0)
   Settings app (time/battery/carrier controls, background themes incl.
-  frosted glass), About app, reset/export.
+  frosted glass), About app and reset were delivered with Phase 1; Phase 3
+  added full-state JSON export (download) and validated import (replace),
+  closing the phase. Also included the Phase 2 follow-ups: full-screen
+  photo viewer with scroll zoom + drag pan, Photos/Gallery app, and the
+  WhatsApp-style timestamp notch.
 - **Phase 4 — Extras (nice-to-haves)**
   Multiple conversations, typing indicators, read receipts, PNG export,
   more phone models, sound effects.
@@ -173,7 +177,7 @@ Data model sketch:
   toggle in Settings. *(Agreed: toggle option.)*
 - **Conversations**: single chat with one contact in Phase 1; chat-list
   screen with multiple chats expands later. *(Agreed.)*
-- **JSON export/import**: included, Phase 3–4. *(Agreed.)*
+- **JSON export/import**: included in Phase 3 (v0.3.0). *(Agreed.)*
 - **Disclaimer**: subtle "simulation tool" note in the About app. *(Agreed.)*
 - **Phase 1 now also includes minimal Settings & About apps** so the phone
   is coherent from the start (full settings depth — wallpapers, avatar

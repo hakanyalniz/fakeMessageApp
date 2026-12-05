@@ -78,6 +78,10 @@ export function createLightbox(): Lightbox {
 
   el.addEventListener('pointerdown', (e: PointerEvent) => {
     if (e.button !== 0) return;
+    // Don't start a drag (or capture the pointer) on the close button,
+    // otherwise the click gets retargeted and the X stops working when
+    // the zoomed photo sits underneath it.
+    if ((e.target as HTMLElement).closest('.lb-close')) return;
     dragging = true;
     dragMoved = false;
     startX = lastX = e.clientX;

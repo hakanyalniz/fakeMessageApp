@@ -103,3 +103,15 @@ export function resetAll(): void {
   persist();
   emit();
 }
+
+// Replaces the whole state from parsed JSON (Settings → Import).
+// Returns false when the data doesn't look like a FakeChat export.
+export function replaceState(data: unknown): boolean {
+  const parsed = data as Partial<AppState> | null;
+  if (!parsed || typeof parsed !== 'object') return false;
+  if (!Array.isArray(parsed.messages) || !parsed.device || !parsed.contact || !parsed.theme) return false;
+  state = parsed as AppState;
+  persist();
+  emit();
+  return true;
+}

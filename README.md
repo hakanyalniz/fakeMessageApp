@@ -8,7 +8,7 @@ position, and fully editable behind the scenes.
 > **Disclaimer:** FakeChat Studio is a simulation tool. Everything created
 > with it is fictional. Please use it responsibly and ethically.
 
-## Features (v0.2.1 — Phase 1 & 2)
+## Features (v0.3.0 — Phase 1–3)
 
 - **Phone shell** — a realistic phone centered on a dark-gray stage
   (frosted dark glass and solid black also available). Drag it anywhere by
@@ -21,8 +21,8 @@ position, and fully editable behind the scenes.
   pick as wallpaper). WhatsApp, Settings, About and Photos are live.
 - **Photos / Gallery** — every image exchanged in the chat (from either
   side) appears in the phone's Photos app, newest first. Tap any photo to
-  view it full-screen; close with the ✕, a click on the background, or
-  Escape.
+  view it full-screen; zoom with the scroll wheel, pan by dragging, close
+  with the ✕, a click on the background, or Escape.
 - **WhatsApp-style chat** — teal header with contact avatar, name and
   status; beige chat background; green (you) and white (them) bubbles;
   per-message timestamps; tick states (sent ✓ / delivered ✓✓ / read ✓✓
@@ -44,7 +44,10 @@ position, and fully editable behind the scenes.
 - **Settings app (inside the phone)** — clock freeze & frozen time, battery
   level, charging state, carrier, background theme (dark gray / frosted
   dark glass / solid black), **home wallpaper from your computer** (any
-  image, shown behind the home-screen app grid), and a full data reset.
+  image, shown behind the home-screen app grid), a full data reset, and
+  **JSON export / import** of the entire state (messages, images, contact,
+  device settings, theme, wallpaper) — export downloads a file, import
+  restores one with validation.
 - **About app** — version info, description, and the project disclaimer.
 - **Persistence** — everything is stored locally in your browser
   (localStorage) and survives refreshes. A "Reset all data" option restores
@@ -105,8 +108,8 @@ src/
 
 - ~~**Phase 2 — Media & polish:** image messages from both sides, avatar
   uploads, home wallpaper upload, styling pass.~~ **Done in v0.2.0.**
-- **Phase 3 — Settings & About expansion:** JSON export/import, more
-  device options.
+- ~~**Phase 3 — Settings & About expansion:** JSON export/import.~~
+  **Done in v0.3.0.**
 - **Phase 4 — Extras:** multiple conversations, typing indicators,
   read-receipt simulation, PNG export, more phone models, sound effects.
 - **Future idea — Folder-backed Gallery:** select a folder on your

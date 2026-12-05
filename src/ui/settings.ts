@@ -1,5 +1,5 @@
-import { getState, update, resetAll } from '../store';
-import { h, icon } from '../dom';
+import { getState, update, resetAll, replaceState } from '../store';
+import { h, icon, toast } from '../dom';
 import { icBack } from '../icons';
 import { pickImage, compressImage } from '../image';
 import type { BackgroundTheme } from '../types';
@@ -135,10 +135,39 @@ export function createSettingsApp(onBack: () => void): SettingsHandle {
   resetBtn.addEventListener('click', () => {
     if (window.confirm('Reset all data? This restores the demo conversation and settings.')) resetAll();
   });
+
+  const exportBtn = h('button', { class: 'btn set-data-btn', type: 'button' }, 'Export');
+  exportBtn.addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(getState(), null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = h('a', { href: url, download: `fakechat-export-${new Date().toISOString().slice(0, 10)}.json` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  const importInput = h('input', { type: 'file', accept: '.json,application/json' });
+  importInput.hidden = true;
+  const importBtn = h('button', { class: 'btn set-data-btn', type: 'button' }, 'Import');
+  importBtn.addEventListener('click', () => importInput.click());
+  importInput.addEventListener('change', async () => {
+    const file = importInput.files?.[0];
+    importInput.value = '';
+    if (!file) return;
+    try {
+      const data: unknown = JSON.parse(await file.text());
+      if (replaceState(data)) toast('Conversation imported.');
+      else toast('That file is not a valid FakeChat export.');
+    } catch {
+      toast('Could not read that file.');
+    }
+  });
+  body.append(importInput);
+
   body.append(
     section('DATA'),
+    h('div', { class: 'data-actions' }, exportBtn, importBtn),
     resetBtn,
-    h('div', { class: 'set-note' }, 'Everything is stored locally in your browser.'),
+    h('div', { class: 'set-note' }, 'Export downloads your full state as JSON; Import replaces everything with an exported file. Everything is stored locally in your browser.'),
   );
 
   function sync(): void {
