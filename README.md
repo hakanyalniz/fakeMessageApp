@@ -27,8 +27,10 @@ position, and fully editable behind the scenes.
   conversations (avatar, name, last-message preview, time). Tap a row to
   open the chat; **+** starts a new chat with anyone from your Contacts app;
   the pencil toggles a remove mode (removing a chat keeps the contact).
-- **Contacts app** — the phone's address book: add people by name and
-  phone number, remove them (removing a contact also removes their chat).
+- **Contacts app** — the phone's address book: add people by name with a
+  phone number or email (duplicates are rejected), tap a row to edit
+  everything — photo, name, status, phone, email — and remove people
+  (removing a contact also removes their chat).
 - **WhatsApp-style chat** — teal header with contact avatar, name and
   status; beige chat background; green (you) and white (them) bubbles;
   per-message timestamps; tick states (sent ✓ / delivered ✓✓ / read ✓✓
@@ -39,8 +41,8 @@ position, and fully editable behind the scenes.
   downsampled in your browser before storage, so nothing leaves your
   computer.
 - **Contact info screen** — tap the avatar or name in the chat header to
-  edit the contact's name, status, phone number and profile photo
-  (upload or remove).
+  edit the contact's name, status, phone number, email and profile photo
+  (upload or remove). The same editor is reachable from the Contacts app.
 - **Composer** — type and send messages like a real chat. Enter sends,
   Shift+Enter adds a line break, and the input auto-grows.
 - **Edit mode** — a toggle in the chat header. When on, bubbles get dashed

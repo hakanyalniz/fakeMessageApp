@@ -23,6 +23,7 @@ export interface Contact {
   id: string;
   name: string;
   number: string;
+  email?: string;
   status: string;
   avatar?: string; // data URL
 }

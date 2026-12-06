@@ -1,5 +1,5 @@
 import './style.css';
-import { getState, subscribe, setActiveChat } from './store';
+import { getState, subscribe, setActiveChat, getActiveConversation } from './store';
 import { h } from './dom';
 import { createPhone } from './ui/phone';
 import { createHomeScreen } from './ui/homescreen';
@@ -37,13 +37,34 @@ const chat = createChatApp({
   onProfile: () => phone.setScreen('profile'),
   onImage: (src) => lightbox.show(src),
 });
-const contacts = createContactsApp(() => phone.setScreen('home'));
+let editorContactId: string | null = null;
+
+const contacts = createContactsApp({
+  onBack: () => phone.setScreen('home'),
+  onEditContact: (id) => openContactEditor(id),
+});
 const settings = createSettingsApp(() => phone.setScreen('home'));
 const about = createAboutApp(() => phone.setScreen('home'));
-const profile = createProfileApp(() => phone.setScreen('chat'));
+const profile = createProfileApp({
+  getContactId: () => getActiveConversation()?.contactId,
+  onBack: () => phone.setScreen('chat'),
+});
+const contactEdit = createProfileApp({
+  getContactId: () => editorContactId,
+  onBack: () => phone.setScreen('contacts'),
+  screenName: 'contact-edit',
+});
 const gallery = createGalleryApp(() => phone.setScreen('home'), (src) => lightbox.show(src));
 
-phone.screensEl.append(home.el, chats.el, chat.el, contacts.el, settings.el, about, profile.el, gallery.el);
+// Open the contact editor from the Contacts app (hoisted function so the
+// contacts wiring above can reference it).
+function openContactEditor(id: string): void {
+  editorContactId = id;
+  phone.setScreen('contact-edit');
+  contactEdit.update();
+}
+
+phone.screensEl.append(home.el, chats.el, chat.el, contacts.el, settings.el, about, profile.el, contactEdit.el, gallery.el);
 phone.screenEl.append(lightbox.el, sheet.el);
 phone.setScreen('home');
 
@@ -57,6 +78,7 @@ subscribe(() => {
   contacts.update();
   settings.update();
   profile.update();
+  contactEdit.update();
   gallery.update();
   stage.dataset.theme = getState().theme;
 });

@@ -1,4 +1,4 @@
-import { getState, addContact, removeContact } from '../store';
+import { getState, addContact, removeContact, findDuplicateContact } from '../store';
 import { h, icon, toast } from '../dom';
 import { icBack, icPlus, icTrash } from '../icons';
 import { initials, avatarColor } from './chat';
@@ -8,11 +8,15 @@ export interface ContactsHandle {
   update: () => void;
 }
 
-// Contacts app — the phone's address book. Add people (name + number) and
-// remove them; removing a contact also removes their chat.
-export function createContactsApp(onBack: () => void): ContactsHandle {
+// Contacts app — the phone's address book. Add people (name + phone number
+// or email) and remove them; removing a contact also removes their chat.
+// Tapping a row opens the contact editor.
+export function createContactsApp(opts: {
+  onBack: () => void;
+  onEditContact: (contactId: string) => void;
+}): ContactsHandle {
   const backBtn = h('button', { class: 'head-btn', type: 'button', title: 'Back' }, icon(icBack));
-  backBtn.addEventListener('click', onBack);
+  backBtn.addEventListener('click', opts.onBack);
   const addBtn = h('button', { class: 'head-btn', type: 'button', title: 'Add contact' }, icon(icPlus));
 
   const header = h(
@@ -26,6 +30,7 @@ export function createContactsApp(onBack: () => void): ContactsHandle {
   // --- add form (slides in under the header) ---
   const nameInput = h('input', { class: 'set-input', type: 'text', placeholder: 'Name' });
   const numberInput = h('input', { class: 'set-input', type: 'tel', placeholder: 'Phone number' });
+  const emailInput = h('input', { class: 'set-input', type: 'email', placeholder: 'Email (optional)' });
   const saveBtn = h('button', { class: 'btn btn-primary', type: 'button' }, 'Save');
   const cancelBtn = h('button', { class: 'btn btn-ghost', type: 'button' }, 'Cancel');
   const form = h(
@@ -34,6 +39,7 @@ export function createContactsApp(onBack: () => void): ContactsHandle {
     h('div', { class: 'f' }, 'NEW CONTACT'),
     nameInput,
     numberInput,
+    emailInput,
     h('div', { class: 'ct-form-actions' }, saveBtn, cancelBtn),
   );
   form.hidden = true;
@@ -45,6 +51,7 @@ export function createContactsApp(onBack: () => void): ContactsHandle {
     if (open) {
       nameInput.value = '';
       numberInput.value = '';
+      emailInput.value = '';
       nameInput.focus();
     }
   }
@@ -57,7 +64,19 @@ export function createContactsApp(onBack: () => void): ContactsHandle {
       nameInput.focus();
       return;
     }
-    addContact(name, numberInput.value.trim());
+    const number = numberInput.value.trim();
+    const email = emailInput.value.trim();
+    if (!number && !email) {
+      toast('Add a phone number or an email.');
+      numberInput.focus();
+      return;
+    }
+    const dup = findDuplicateContact(number, email);
+    if (dup) {
+      toast(`${dup.contact.name} already uses this ${dup.field === 'phone' ? 'phone number' : 'email'}.`);
+      return;
+    }
+    addContact(name, number, email);
     setForm(false);
     update();
   });
@@ -72,7 +91,7 @@ export function createContactsApp(onBack: () => void): ContactsHandle {
     'No contacts yet.',
     h('br'),
     h('br'),
-    'Tap + to add someone by name and phone number.',
+    'Tap + to add someone by name and phone number or email.',
   );
   const body = h('div', { class: 'ct-body' }, form, rows, empty);
 
@@ -87,9 +106,14 @@ export function createContactsApp(onBack: () => void): ContactsHandle {
           av.style.background = avatarColor(c.name);
           av.textContent = initials(c.name);
         }
-        const row = h('div', { class: 'ct-row' }, av, h('div', { class: 'ct-main' }, h('div', { class: 'ct-name' }, c.name), h('div', { class: 'ct-number' }, c.number)));
+        const main = h('div', { class: 'ct-main' }, h('div', { class: 'ct-name' }, c.name));
+        if (c.number) main.append(h('div', { class: 'ct-number' }, c.number));
+        if (c.email) main.append(h('div', { class: 'ct-number' }, c.email));
+        const row = h('div', { class: 'ct-row' }, av, main);
+        row.addEventListener('click', () => opts.onEditContact(c.id));
         const del = h('button', { class: 'ct-del', type: 'button', title: 'Remove contact' }, icon(icTrash));
-        del.addEventListener('click', () => {
+        del.addEventListener('click', (e) => {
+          e.stopPropagation();
           if (window.confirm(`Remove ${c.name}? Their chat will be deleted too.`)) {
             removeContact(c.id);
             update();

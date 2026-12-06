@@ -7,6 +7,7 @@ export type ScreenName =
   | 'chats'
   | 'chat'
   | 'contacts'
+  | 'contact-edit'
   | 'settings'
   | 'about'
   | 'profile'

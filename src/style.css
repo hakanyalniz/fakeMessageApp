@@ -103,7 +103,8 @@ button { font: inherit; }
 
 .phone-screen[data-screen='chat'] .statusbar,
 .phone-screen[data-screen='profile'] .statusbar,
-.phone-screen[data-screen='chats'] .statusbar { background: #008069; color: #fff; }
+.phone-screen[data-screen='chats'] .statusbar,
+.phone-screen[data-screen='contact-edit'] .statusbar { background: #008069; color: #fff; }
 .phone-screen[data-screen='settings'] .statusbar,
 .phone-screen[data-screen='about'] .statusbar,
 .phone-screen[data-screen='gallery'] .statusbar,
@@ -880,7 +881,9 @@ input[type='radio'] { accent-color: #008069; width: 17px; height: 17px; }
   gap: 12px;
   padding: 10px 14px;
   border-bottom: 1px solid #f0f2f3;
+  cursor: pointer;
 }
+.ct-row:hover { background: #f5f6f6; }
 .ct-avatar { width: 42px; height: 42px; font-size: 15px; cursor: default; }
 .ct-main { flex: 1; min-width: 0; }
 .ct-name {

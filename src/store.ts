@@ -206,12 +206,41 @@ export function deleteMessage(id: string): void {
 
 // --- contacts ---
 
-export function addContact(name: string, number: string): Contact {
+export function addContact(name: string, number: string, email = ''): Contact {
   const id = uid();
   update((s) => {
-    s.contacts.push({ id, name, number, status: 'online' });
+    s.contacts.push({ id, name, number, email, status: 'online' });
   });
   return getContact(id)!;
+}
+
+// --- duplicate detection (phone or email) ---
+
+export type DuplicateField = 'phone' | 'email';
+
+function normPhone(p: string): string {
+  return p.replace(/[\s\-().]/g, '');
+}
+
+function normEmail(e: string): string {
+  return e.trim().toLowerCase();
+}
+
+// Finds an existing contact that already uses this phone number or email.
+// excludeId lets an editor skip the contact being edited.
+export function findDuplicateContact(
+  number: string,
+  email: string,
+  excludeId?: string,
+): { contact: Contact; field: DuplicateField } | undefined {
+  const np = normPhone(number);
+  const ne = normEmail(email);
+  for (const c of state.contacts) {
+    if (c.id === excludeId) continue;
+    if (np && normPhone(c.number) === np) return { contact: c, field: 'phone' };
+    if (ne && c.email && normEmail(c.email) === ne) return { contact: c, field: 'email' };
+  }
+  return undefined;
 }
 
 export function updateContact(id: string, patch: Partial<Omit<Contact, 'id'>>): void {
