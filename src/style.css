@@ -669,6 +669,8 @@ input[type='radio'] { accent-color: #008069; width: 17px; height: 17px; }
 .profile-remove { margin-bottom: 20px; }
 .profile-fields { width: 100%; }
 .profile-fields .set-row { border-bottom: 1px solid #f1f3f4; }
+/* fixed label width so every field in the editor starts at the same x */
+.profile-fields .set-label { min-width: 64px; }
 
 /* wallpaper row in settings */
 .wall-thumb {
