@@ -1,5 +1,5 @@
 import type { Message } from '../types';
-import { getState, addMessage } from '../store';
+import { addMessage, findMessage, getActiveConversation, getContact } from '../store';
 import { clear, h, icon, toast } from '../dom';
 import { formatTime, dayLabel, sameDay } from '../format';
 import { icBack, icPencil, icPlus, icSend, icTick1, icTick2, icClip } from '../icons';
@@ -95,7 +95,7 @@ export function createChatApp(opts: {
     const bubble = (e.target as HTMLElement).closest<HTMLElement>('.bubble');
     const id = bubble?.dataset.id;
     if (!id) return;
-    const m = getState().messages.find((x) => x.id === id);
+    const m = findMessage(id);
     if (!m) return;
     if (editMode) {
       opts.onEdit(m);
@@ -158,7 +158,14 @@ export function createChatApp(opts: {
   }
 
   function renderList(): void {
-    const { messages, contact } = getState();
+    const conv = getActiveConversation();
+    const contact = getContact(conv?.contactId);
+    if (!conv || !contact) {
+      clear(list);
+      nameEl.textContent = '';
+      statusEl.textContent = '';
+      return;
+    }
     nameEl.textContent = contact.name;
     statusEl.textContent = contact.status;
     if (contact.avatar) {
@@ -170,7 +177,7 @@ export function createChatApp(opts: {
     }
 
     clear(list);
-    const sorted = [...messages].sort((a, b) => a.timestamp - b.timestamp);
+    const sorted = [...conv.messages].sort((a, b) => a.timestamp - b.timestamp);
     let prev = 0;
     for (const m of sorted) {
       if (prev === 0 || !sameDay(m.timestamp, prev)) {

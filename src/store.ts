@@ -1,8 +1,13 @@
-import type { AppState, Message, Side, Tick } from './types';
+import type { AppState, Contact, Conversation, Message, Side, Tick } from './types';
 import { demoPhoto } from './assets';
 import { toast } from './dom';
 
-const KEY = 'fcs-state-v1';
+const KEY = 'fcs-state-v2';
+const LEGACY_KEY = 'fcs-state-v1';
+
+// Deniz keeps a stable id so old saves migrate into the same contact.
+const DENIZ_ID = 'c-deniz';
+const DENIZ_NUMBER = '+90 532 123 4567';
 
 function uid(): string {
   return Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
@@ -11,39 +16,93 @@ function uid(): string {
 function seed(): AppState {
   const now = Date.now();
   const H = 3_600_000;
+  const messages: Message[] = [
+    { id: uid(), side: 'them', text: 'Hey! Are we still on for tomorrow?', timestamp: now - 26 * H, tick: 'read' },
+    { id: uid(), side: 'me', text: 'Yes! 7pm at the usual place?', timestamp: now - 25.7 * H, tick: 'read' },
+    { id: uid(), side: 'them', text: 'Perfect, see you there! 🎉', timestamp: now - 25.5 * H, tick: 'read' },
+    { id: uid(), side: 'me', text: 'Should I book something?', timestamp: now - 2 * H, tick: 'delivered' },
+    { id: uid(), side: 'them', text: '', timestamp: now - 1.7 * H, tick: 'sent', image: demoPhoto() },
+    { id: uid(), side: 'them', text: 'No need, I got it 😄', timestamp: now - 1.6 * H, tick: 'sent' },
+  ];
   return {
-    messages: [
-      { id: uid(), side: 'them', text: 'Hey! Are we still on for tomorrow?', timestamp: now - 26 * H, tick: 'read' },
-      { id: uid(), side: 'me', text: 'Yes! 7pm at the usual place?', timestamp: now - 25.7 * H, tick: 'read' },
-      { id: uid(), side: 'them', text: 'Perfect, see you there! 🎉', timestamp: now - 25.5 * H, tick: 'read' },
-      { id: uid(), side: 'me', text: 'Should I book something?', timestamp: now - 2 * H, tick: 'delivered' },
-      { id: uid(), side: 'them', text: '', timestamp: now - 1.7 * H, tick: 'sent', image: demoPhoto() },
-      { id: uid(), side: 'them', text: 'No need, I got it 😄', timestamp: now - 1.6 * H, tick: 'sent' },
-    ],
+    contacts: [{ id: DENIZ_ID, name: 'Deniz', number: DENIZ_NUMBER, status: 'online' }],
+    conversations: [{ contactId: DENIZ_ID, messages }],
     device: { clockFrozen: false, frozenTime: '21:30', battery: 82, charging: false, carrier: 'Turkcell' },
-    contact: { name: 'Deniz', status: 'online' },
     theme: 'gray',
   };
+}
+
+function isValidV2(p: unknown): p is AppState {
+  const v = p as Partial<AppState> | null;
+  return (
+    !!v &&
+    typeof v === 'object' &&
+    Array.isArray(v.contacts) &&
+    Array.isArray(v.conversations) &&
+    !!v.device &&
+    !!v.theme
+  );
+}
+
+// Converts a v1 save (single conversation: messages + contact) into v2.
+function migrateV1(raw: string): AppState | null {
+  try {
+    const p = JSON.parse(raw) as {
+      messages?: Message[];
+      device?: AppState['device'];
+      contact?: { name?: string; status?: string; avatar?: string };
+      theme?: AppState['theme'];
+      wallpaper?: string;
+    };
+    if (!Array.isArray(p.messages) || !p.contact || !p.device || !p.theme) return null;
+    return {
+      contacts: [
+        {
+          id: DENIZ_ID,
+          name: p.contact.name ?? 'Deniz',
+          number: DENIZ_NUMBER,
+          status: p.contact.status ?? 'online',
+          avatar: p.contact.avatar,
+        },
+      ],
+      conversations: [{ contactId: DENIZ_ID, messages: p.messages }],
+      device: p.device,
+      theme: p.theme,
+      wallpaper: p.wallpaper,
+    };
+  } catch {
+    return null;
+  }
 }
 
 function load(): AppState {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as Partial<AppState>;
-      if (Array.isArray(parsed.messages) && parsed.device && parsed.contact && parsed.theme) {
-        return parsed as AppState;
-      }
+      const parsed: unknown = JSON.parse(raw);
+      if (isValidV2(parsed)) return parsed;
     }
   } catch {
-    // corrupted save — fall through to seed
+    // corrupted save — fall through to legacy/seed
+  }
+  const legacy = localStorage.getItem(LEGACY_KEY);
+  if (legacy) {
+    const migrated = migrateV1(legacy);
+    if (migrated) return migrated;
   }
   return seed();
 }
 
 let state: AppState = load();
+// First run / migrated save: write the current shape back immediately.
+try {
+  if (!localStorage.getItem(KEY)) persist();
+} catch {
+  // storage unavailable — keep running in memory
+}
 const listeners = new Set<() => void>();
 let storageWarned = false;
+let activeChatId: string | null = null;
 
 function persist(): void {
   try {
@@ -78,6 +137,40 @@ export function update(mutate: (s: AppState) => void): void {
   emit();
 }
 
+// --- active conversation (which chat is open on the phone) ---
+
+export function getActiveChatId(): string | null {
+  return activeChatId;
+}
+
+export function setActiveChat(id: string | null): void {
+  activeChatId = id;
+}
+
+export function getContact(id: string | null | undefined): Contact | undefined {
+  if (!id) return undefined;
+  return state.contacts.find((c) => c.id === id);
+}
+
+export function getConversation(contactId: string | null | undefined): Conversation | undefined {
+  if (!contactId) return undefined;
+  return state.conversations.find((c) => c.contactId === contactId);
+}
+
+export function getActiveConversation(): Conversation | undefined {
+  return getConversation(activeChatId);
+}
+
+export function findMessage(id: string): Message | undefined {
+  for (const conv of state.conversations) {
+    const m = conv.messages.find((x) => x.id === id);
+    if (m) return m;
+  }
+  return undefined;
+}
+
+// --- messages (always within the active conversation) ---
+
 export function addMessage(
   side: Side,
   text: string,
@@ -85,33 +178,99 @@ export function addMessage(
   tick: Tick = 'sent',
   image?: string,
 ): void {
+  if (!activeChatId) return;
   update((s) => {
+    const conv = s.conversations.find((c) => c.contactId === activeChatId);
+    if (!conv) return;
     const m: Message = { id: uid(), side, text, timestamp, tick };
     if (image) m.image = image;
-    s.messages.push(m);
+    conv.messages.push(m);
   });
 }
 
 export function deleteMessage(id: string): void {
   update((s) => {
-    s.messages = s.messages.filter((m) => m.id !== id);
+    for (const conv of s.conversations) {
+      const i = conv.messages.findIndex((m) => m.id === id);
+      if (i >= 0) {
+        conv.messages.splice(i, 1);
+        return;
+      }
+    }
   });
+}
+
+// --- contacts ---
+
+export function addContact(name: string, number: string): Contact {
+  const id = uid();
+  update((s) => {
+    s.contacts.push({ id, name, number, status: 'online' });
+  });
+  return getContact(id)!;
+}
+
+export function updateContact(id: string, patch: Partial<Omit<Contact, 'id'>>): void {
+  update((s) => {
+    const c = s.contacts.find((x) => x.id === id);
+    if (c) Object.assign(c, patch);
+  });
+}
+
+// Removing a contact also removes their conversation.
+export function removeContact(id: string): void {
+  update((s) => {
+    s.contacts = s.contacts.filter((c) => c.id !== id);
+    s.conversations = s.conversations.filter((c) => c.contactId !== id);
+  });
+  if (activeChatId === id) activeChatId = null;
+}
+
+// --- conversations ---
+
+export function startConversation(contactId: string): void {
+  update((s) => {
+    if (!s.conversations.some((c) => c.contactId === contactId)) {
+      s.conversations.push({ contactId, messages: [] });
+    }
+  });
+}
+
+// Removes only the chat — the contact stays in the Contacts app.
+export function removeConversation(contactId: string): void {
+  update((s) => {
+    s.conversations = s.conversations.filter((c) => c.contactId !== contactId);
+  });
+  if (activeChatId === contactId) activeChatId = null;
 }
 
 export function resetAll(): void {
   state = seed();
+  activeChatId = null;
   persist();
   emit();
 }
 
 // Replaces the whole state from parsed JSON (Settings → Import).
+// Accepts v2 exports directly and v1 exports via migration.
 // Returns false when the data doesn't look like a FakeChat export.
 export function replaceState(data: unknown): boolean {
-  const parsed = data as Partial<AppState> | null;
-  if (!parsed || typeof parsed !== 'object') return false;
-  if (!Array.isArray(parsed.messages) || !parsed.device || !parsed.contact || !parsed.theme) return false;
-  state = parsed as AppState;
-  persist();
-  emit();
-  return true;
+  if (isValidV2(data)) {
+    state = data;
+    activeChatId = null;
+    persist();
+    emit();
+    return true;
+  }
+  try {
+    const migrated = migrateV1(JSON.stringify(data));
+    if (!migrated) return false;
+    state = migrated;
+    activeChatId = null;
+    persist();
+    emit();
+    return true;
+  } catch {
+    return false;
+  }
 }

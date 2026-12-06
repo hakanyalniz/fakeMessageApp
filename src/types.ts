@@ -19,16 +19,23 @@ export interface DeviceSettings {
   carrier: string;
 }
 
-export interface Profile {
+export interface Contact {
+  id: string;
   name: string;
+  number: string;
   status: string;
   avatar?: string; // data URL
 }
 
-export interface AppState {
+export interface Conversation {
+  contactId: string;
   messages: Message[];
+}
+
+export interface AppState {
+  contacts: Contact[];
+  conversations: Conversation[];
   device: DeviceSettings;
-  contact: Profile;
   theme: BackgroundTheme;
   wallpaper?: string; // data URL for the home screen
 }

@@ -27,7 +27,8 @@ export function createGalleryApp(onBack: () => void, onView: (src: string) => vo
 
   function update(): void {
     const photos = getState()
-      .messages.filter((m) => m.image)
+      .conversations.flatMap((c) => c.messages)
+      .filter((m) => m.image)
       .sort((a, b) => b.timestamp - a.timestamp);
     grid.replaceChildren(
       ...photos.map((m) => {

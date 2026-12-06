@@ -5,6 +5,7 @@ import {
   icSettingsApp,
   icAboutApp,
   icPhotos,
+  icContactsApp,
 } from '../icons';
 import type { ScreenName } from './phone';
 
@@ -15,7 +16,8 @@ export interface HomeHandle {
 
 export function createHomeScreen(onOpen: (name: ScreenName) => void): HomeHandle {
   const apps: { label: string; cls: string; svg: string; run: () => void }[] = [
-    { label: 'WhatsApp', cls: 'icon-whatsapp', svg: icWhatsAppApp, run: () => onOpen('chat') },
+    { label: 'WhatsApp', cls: 'icon-whatsapp', svg: icWhatsAppApp, run: () => onOpen('chats') },
+    { label: 'Contacts', cls: 'icon-contacts', svg: icContactsApp, run: () => onOpen('contacts') },
     { label: 'Settings', cls: 'icon-settings', svg: icSettingsApp, run: () => onOpen('settings') },
     { label: 'About', cls: 'icon-about', svg: icAboutApp, run: () => onOpen('about') },
     { label: 'Photos', cls: 'icon-deco', svg: icPhotos, run: () => onOpen('gallery') },

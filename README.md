@@ -8,7 +8,7 @@ position, and fully editable behind the scenes.
 > **Disclaimer:** FakeChat Studio is a simulation tool. Everything created
 > with it is fictional. Please use it responsibly and ethically.
 
-## Features (v0.3.0 — Phase 1–3)
+## Features (v0.4.0 — Phase 1–4)
 
 - **Phone shell** — a realistic phone centered on a dark-gray stage
   (frosted dark glass and solid black also available). Drag it anywhere by
@@ -18,11 +18,17 @@ position, and fully editable behind the scenes.
   under 15%, shows a green bolt while "charging"). The clock can be frozen
   at any time from Settings.
 - **Home screen** — app grid with a gradient wallpaper (or any image you
-  pick as wallpaper). WhatsApp, Settings, About and Photos are live.
+  pick as wallpaper). WhatsApp, Contacts, Settings, About and Photos are live.
 - **Photos / Gallery** — every image exchanged in the chat (from either
   side) appears in the phone's Photos app, newest first. Tap any photo to
   view it full-screen; zoom with the scroll wheel, pan by dragging, close
   with the ✕, a click on the background, or Escape.
+- **WhatsApp-style chat list** — the WhatsApp app opens on a list of your
+  conversations (avatar, name, last-message preview, time). Tap a row to
+  open the chat; **+** starts a new chat with anyone from your Contacts app;
+  the pencil toggles a remove mode (removing a chat keeps the contact).
+- **Contacts app** — the phone's address book: add people by name and
+  phone number, remove them (removing a contact also removes their chat).
 - **WhatsApp-style chat** — teal header with contact avatar, name and
   status; beige chat background; green (you) and white (them) bubbles;
   per-message timestamps; tick states (sent ✓ / delivered ✓✓ / read ✓✓
@@ -33,7 +39,8 @@ position, and fully editable behind the scenes.
   downsampled in your browser before storage, so nothing leaves your
   computer.
 - **Contact info screen** — tap the avatar or name in the chat header to
-  edit the contact's name, status and profile photo (upload or remove).
+  edit the contact's name, status, phone number and profile photo
+  (upload or remove).
 - **Composer** — type and send messages like a real chat. Enter sends,
   Shift+Enter adds a line break, and the input auto-grows.
 - **Edit mode** — a toggle in the chat header. When on, bubbles get dashed
@@ -45,9 +52,10 @@ position, and fully editable behind the scenes.
   level, charging state, carrier, background theme (dark gray / frosted
   dark glass / solid black), **home wallpaper from your computer** (any
   image, shown behind the home-screen app grid), a full data reset, and
-  **JSON export / import** of the entire state (messages, images, contact,
+  **JSON export / import** of the entire state (messages, images, contacts,
   device settings, theme, wallpaper) — export downloads a file, import
-  restores one with validation.
+  restores one with validation (older single-chat exports are migrated
+  automatically).
 - **About app** — version info, description, and the project disclaimer.
 - **Persistence** — everything is stored locally in your browser
   (localStorage) and survives refreshes. A "Reset all data" option restores
@@ -95,6 +103,8 @@ src/
     ├── phone.ts       # phone shell, screens, drag handling
     ├── statusbar.ts   # clock / carrier / battery status bar
     ├── homescreen.ts  # home screen app grid + wallpaper
+    ├── chatlist.ts    # WhatsApp-style chat list (conversation picker)
+    ├── contacts.ts    # Contacts app (address book)
     ├── chat.ts        # WhatsApp-style chat app (text + image bubbles)
     ├── profile.ts     # Contact info screen (name, status, photo)
     ├── gallery.ts     # Photos app — all chat images in a grid
@@ -110,11 +120,17 @@ src/
   uploads, home wallpaper upload, styling pass.~~ **Done in v0.2.0.**
 - ~~**Phase 3 — Settings & About expansion:** JSON export/import.~~
   **Done in v0.3.0.**
-- **Phase 4 — Extras:** multiple conversations, typing indicators,
-  read-receipt simulation, PNG export, more phone models, sound effects.
+- **Phase 4 — Extras:** ~~multiple conversations~~ (done in v0.4.0),
+  typing indicators, read-receipt simulation, PNG export, more phone
+  models, sound effects.
 - **Future idea — Folder-backed Gallery:** select a folder on your
   computer and browse its images from the phone's Photos app
   (File System Access API, with a file-picker fallback).
+- **Future ideas — media, notifications & auto-chat:** a Music app
+  (pick tracks from your computer, play them from a list), videos in the
+  Photos app and as chat messages, a pull-down notification shade showing
+  the currently playing track, and auto-messages sent by the other side on
+  a user-set interval (also surfaced as notifications).
 
 See [PROJECT_DRAFT.md](PROJECT_DRAFT.md) for the full design document and
 the history of locked-in decisions.

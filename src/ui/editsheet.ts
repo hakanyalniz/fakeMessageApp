@@ -1,5 +1,5 @@
 import type { Message, Side, Tick } from '../types';
-import { update, addMessage, deleteMessage } from '../store';
+import { update, addMessage, deleteMessage, getActiveChatId } from '../store';
 import { h, toast } from '../dom';
 import { toLocalInput, fromLocalInput } from '../format';
 import { pickImage, compressImage } from '../image';
@@ -147,7 +147,8 @@ export function createEditSheet(): EditSheet {
     const timestamp = fromLocalInput(timeInput.value);
     if (editingId) {
       update((s) => {
-        const m = s.messages.find((x) => x.id === editingId);
+        const conv = s.conversations.find((c) => c.contactId === getActiveChatId());
+        const m = conv?.messages.find((x) => x.id === editingId);
         if (m) {
           m.text = text;
           m.side = side;

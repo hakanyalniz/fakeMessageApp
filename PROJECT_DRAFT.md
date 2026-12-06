@@ -131,9 +131,16 @@ Data model sketch:
   closing the phase. Also included the Phase 2 follow-ups: full-screen
   photo viewer with scroll zoom + drag pan, Photos/Gallery app, and the
   WhatsApp-style timestamp notch.
-- **Phase 4 — Extras (nice-to-haves)**
-  Multiple conversations, typing indicators, read receipts, PNG export,
-  more phone models, sound effects.
+- **Phase 4 — Extras (nice-to-haves)** — in progress
+  - **Step 1 — Multiple conversations** — DONE (v0.4.0). State reshaped to
+    `contacts[] + conversations[]` (v2 save key, v1 saves migrate
+    losslessly). New WhatsApp-style chat-list screen (last-message
+    previews, times, "+" picker of contacts without a chat, pencil remove
+    mode) and a Contacts app (add/remove people by name + number). The
+    chat, edit sheet, profile screen and gallery are conversation-aware;
+    contact info now also edits the phone number. Seed keeps Deniz only.
+  - Remaining: typing indicators, read receipts, PNG export, more phone
+    models, sound effects.
 - **Future idea — Folder-backed Gallery app** *(proposed 2026-12-05)*
   The user selects a folder on their computer (via the File System Access
   API, `showDirectoryPicker`), and the images inside it can be viewed from
@@ -142,6 +149,25 @@ Data model sketch:
   Photos icon already sits on the home screen as a placeholder; browser
   support for directory picking is Chromium-based browsers only, with a
   plain file-picker fallback elsewhere.
+- **Future ideas — media, notifications & auto-chat** *(proposed
+  2026-12-06)*
+  1. **Music app** — a new home-screen app: pick audio files from the
+     computer, see the list of added tracks inside the app, play/pause any
+     of them. Media files are too big for localStorage — session object
+     URLs, or IndexedDB if tracks should survive refreshes.
+  2. **Photos app videos** — the Gallery app also lists and plays videos,
+     not just images (same full-screen viewer pattern).
+  3. **Video messages** — the chat can send and display videos from either
+     side (paperclip accepts video; video bubbles in the conversation).
+  4. **Pull-down notification shade** — drag/swipe down from the status
+     bar to open a notification area showing, e.g., the currently playing
+     track with play/pause controls.
+  5. **Auto-messages** — the other side sends a set of preset messages on
+     a user-configured interval (e.g. every 2/3/4 s or custom); each
+     auto-message also appears as a notification in the shade.
+  Dependencies worth noting: the shade (4) is the natural host for music
+  (1) and auto-message (5) notifications, so building 4 first makes 1 and
+  5 simpler.
 
 ## 7. Locked Decisions
 
@@ -176,7 +202,13 @@ Data model sketch:
 - **Clock**: ticks forward from the set time by default, with a "freeze"
   toggle in Settings. *(Agreed: toggle option.)*
 - **Conversations**: single chat with one contact in Phase 1; chat-list
-  screen with multiple chats expands later. *(Agreed.)*
+  screen with multiple chats expands later. *(Agreed.)* Delivered in
+  Phase 4 step 1 (v0.4.0).
+- **Removing a chat vs. a contact**: removing a conversation from the
+  WhatsApp list only deletes the chat — the person stays in the Contacts
+  app and can be re-added with "+". Removing a contact in the Contacts
+  app deletes both the contact and their chat. Seed data keeps Deniz
+  only (with a fake phone number). *(Agreed 2026-12-06.)*
 - **JSON export/import**: included in Phase 3 (v0.3.0). *(Agreed.)*
 - **Disclaimer**: subtle "simulation tool" note in the About app. *(Agreed.)*
 - **Phase 1 now also includes minimal Settings & About apps** so the phone

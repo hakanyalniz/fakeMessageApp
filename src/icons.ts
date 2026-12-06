@@ -18,6 +18,10 @@ export const icPlus = svg(
   '<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
 );
 
+export const icTrash = svg(
+  '<path d="M4.5 6.8h15M9.6 6.8V5c0-.7.6-1.3 1.3-1.3h2.2c.7 0 1.3.6 1.3 1.3v1.8M6.8 6.8l.8 12c.06 1 .9 1.7 1.9 1.7h5c1 0 1.84-.7 1.9-1.7l.8-12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+);
+
 export const icTick1 = svg(
   '<path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
 );
@@ -69,6 +73,11 @@ export const icAboutApp = svg(
   '<circle cx="12" cy="12" r="8.6" stroke="currentColor" stroke-width="1.8"/>' +
     '<path d="M12 11.2v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
     '<circle cx="12" cy="7.9" r="1.25" fill="currentColor"/>',
+);
+
+export const icContactsApp = svg(
+  '<circle cx="12" cy="8.2" r="3.5" stroke="currentColor" stroke-width="1.8"/>' +
+    '<path d="M5.2 19.8c.9-3.3 3.6-5.1 6.8-5.1s5.9 1.8 6.8 5.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
 );
 
 export const icPhone = svg(

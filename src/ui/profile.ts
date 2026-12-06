@@ -1,4 +1,4 @@
-import { getState, update } from '../store';
+import { getActiveConversation, getContact, updateContact } from '../store';
 import { h, icon, toast } from '../dom';
 import { icBack, icCamera } from '../icons';
 import { initials, avatarColor } from './chat';
@@ -10,6 +10,7 @@ export interface ProfileHandle {
 }
 
 // Contact info screen — opened by tapping the avatar/name in the chat header.
+// Edits the contact of the currently open conversation.
 export function createProfileApp(onBack: () => void): ProfileHandle {
   const backBtn = h('button', { class: 'head-btn', type: 'button', title: 'Back' }, icon(icBack));
   backBtn.addEventListener('click', onBack);
@@ -22,28 +23,49 @@ export function createProfileApp(onBack: () => void): ProfileHandle {
   const hint = h('div', { class: 'profile-hint' }, 'Tap the photo to change it');
   const removeBtn = h('button', { class: 'btn btn-danger profile-remove', type: 'button' }, 'Remove photo');
 
+  function activeContact() {
+    return getContact(getActiveConversation()?.contactId);
+  }
+
   const nameInput = h('input', { class: 'set-input', type: 'text', placeholder: 'Name' });
   const statusInput = h('input', { class: 'set-input', type: 'text', placeholder: 'Status (e.g. online)' });
+  const numberInput = h('input', { class: 'set-input', type: 'tel', placeholder: 'Phone number' });
 
-  nameInput.addEventListener('input', () => update((s) => { s.contact.name = nameInput.value; }));
-  statusInput.addEventListener('input', () => update((s) => { s.contact.status = statusInput.value; }));
+  nameInput.addEventListener('input', () => {
+    const c = activeContact();
+    if (c) updateContact(c.id, { name: nameInput.value });
+  });
+  statusInput.addEventListener('input', () => {
+    const c = activeContact();
+    if (c) updateContact(c.id, { status: statusInput.value });
+  });
+  numberInput.addEventListener('input', () => {
+    const c = activeContact();
+    if (c) updateContact(c.id, { number: numberInput.value });
+  });
 
   avatarBtn.addEventListener('click', async () => {
     const file = await pickImage();
     if (!file) return;
     try {
       const data = await compressImage(file, 512, 0.85);
-      update((s) => { s.contact.avatar = data; });
+      const c = activeContact();
+      if (c) updateContact(c.id, { avatar: data });
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Could not read that image.');
     }
   });
-  removeBtn.addEventListener('click', () => update((s) => { s.contact.avatar = undefined; }));
+  removeBtn.addEventListener('click', () => {
+    const c = activeContact();
+    if (c) updateContact(c.id, { avatar: undefined });
+  });
 
   function sync(): void {
-    const { contact } = getState();
+    const contact = activeContact();
+    if (!contact) return;
     if (document.activeElement !== nameInput) nameInput.value = contact.name;
     if (document.activeElement !== statusInput) statusInput.value = contact.status;
+    if (document.activeElement !== numberInput) numberInput.value = contact.number;
     if (contact.avatar) {
       avatarImg.src = contact.avatar;
       avatarImg.hidden = false;
@@ -70,6 +92,7 @@ export function createProfileApp(onBack: () => void): ProfileHandle {
       { class: 'profile-fields' },
       h('div', { class: 'set-row' }, h('span', { class: 'set-label' }, 'Name'), nameInput),
       h('div', { class: 'set-row' }, h('span', { class: 'set-label' }, 'Status'), statusInput),
+      h('div', { class: 'set-row' }, h('span', { class: 'set-label' }, 'Number'), numberInput),
     ),
   );
 
