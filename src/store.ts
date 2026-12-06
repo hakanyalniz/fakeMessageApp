@@ -145,6 +145,10 @@ export function getActiveChatId(): string | null {
 
 export function setActiveChat(id: string | null): void {
   activeChatId = id;
+  // Emit so open screens (chat, contact info) re-render for the new
+  // conversation immediately — otherwise they keep showing stale content
+  // until the next unrelated state change.
+  emit();
 }
 
 export function getContact(id: string | null | undefined): Contact | undefined {

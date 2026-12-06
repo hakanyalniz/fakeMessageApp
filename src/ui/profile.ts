@@ -17,6 +17,7 @@ export function createProfileApp(onBack: () => void): ProfileHandle {
   const header = h('div', { class: 'app-header' }, backBtn, h('div', { class: 'head-title' }, 'Contact info'));
 
   const avatarImg = h('img', { class: 'profile-avatar-img', alt: 'Contact photo' });
+  avatarImg.hidden = true; // hidden until sync() knows there is a photo
   const initialsEl = h('span', { class: 'profile-initials' });
   const badge = h('span', { class: 'profile-badge' }, icon(icCamera));
   const avatarBtn = h('button', { class: 'profile-avatar', type: 'button', title: 'Change photo' }, avatarImg, initialsEl, badge);

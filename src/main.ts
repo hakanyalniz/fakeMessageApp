@@ -28,6 +28,7 @@ const chats = createChatListApp({
     phone.setScreen('chat');
   },
   onOpenContacts: () => phone.setScreen('contacts'),
+  onBack: () => phone.setScreen('home'),
 });
 const chat = createChatApp({
   onBack: () => phone.setScreen('chats'),
