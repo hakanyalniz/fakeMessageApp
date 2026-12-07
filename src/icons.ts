@@ -22,6 +22,11 @@ export const icTrash = svg(
   '<path d="M4.5 6.8h15M9.6 6.8V5c0-.7.6-1.3 1.3-1.3h2.2c.7 0 1.3.6 1.3 1.3v1.8M6.8 6.8l.8 12c.06 1 .9 1.7 1.9 1.7h5c1 0 1.84-.7 1.9-1.7l.8-12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
 );
 
+export const icTyping = svg(
+  '<path d="M12 4.5c-4.7 0-8.5 3.2-8.5 7.2 0 2.2 1.2 4.2 3.1 5.6-.2 1.2-.8 2.4-1.7 3.4 1.5-.2 2.9-.7 4.1-1.4.9.2 1.9.4 3 .4 4.7 0 8.5-3.2 8.5-7.2S16.7 4.5 12 4.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none"/>' +
+    '<circle cx="8.6" cy="11.7" r="1.1" fill="currentColor"/><circle cx="12" cy="11.7" r="1.1" fill="currentColor"/><circle cx="15.4" cy="11.7" r="1.1" fill="currentColor"/>',
+);
+
 export const icTick1 = svg(
   '<path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
 );

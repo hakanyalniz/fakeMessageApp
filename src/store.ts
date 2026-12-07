@@ -269,6 +269,13 @@ export function startConversation(contactId: string): void {
   });
 }
 
+export function setTyping(contactId: string, on: boolean): void {
+  update((s) => {
+    const conv = s.conversations.find((c) => c.contactId === contactId);
+    if (conv) conv.typing = on;
+  });
+}
+
 // Removes only the chat — the contact stays in the Contacts app.
 export function removeConversation(contactId: string): void {
   update((s) => {

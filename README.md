@@ -43,6 +43,11 @@ position, and fully editable behind the scenes.
 - **Contact info screen** — tap the avatar or name in the chat header to
   edit the contact's name, status, phone number, email and profile photo
   (upload or remove). The same editor is reachable from the Contacts app.
+- **Typing indicators** — toggle in edit mode (three-dot icon in the chat
+  header) shows "typing…" in the header plus a pulsing three-dot bubble at
+  the end of the chat; the state survives leaving edit mode and is meant to
+  be reused by the future auto-messages flow.
+- **Favicon** — teal chat-bubble badge in the browser tab.
 - **Composer** — type and send messages like a real chat. Enter sends,
   Shift+Enter adds a line break, and the input auto-grows.
 - **Edit mode** — a toggle in the chat header. When on, bubbles get dashed
@@ -122,9 +127,9 @@ src/
   uploads, home wallpaper upload, styling pass.~~ **Done in v0.2.0.**
 - ~~**Phase 3 — Settings & About expansion:** JSON export/import.~~
   **Done in v0.3.0.**
-- **Phase 4 — Extras:** ~~multiple conversations~~ (done in v0.4.0),
-  typing indicators, read-receipt simulation, PNG export, more phone
-  models, sound effects.
+- **Phase 4 — Extras:** ~~multiple conversations~~ (done in v0.4.1),
+  ~~favicon & typing indicators~~ (done in v0.4.2), read-receipt
+  simulation, PNG export, more phone models, sound effects.
 - **Future idea — Folder-backed Gallery:** select a folder on your
   computer and browse its images from the phone's Photos app
   (File System Access API, with a file-picker fallback).

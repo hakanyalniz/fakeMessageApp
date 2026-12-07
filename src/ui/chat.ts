@@ -1,8 +1,8 @@
 import type { Message } from '../types';
-import { addMessage, findMessage, getActiveConversation, getContact } from '../store';
+import { addMessage, findMessage, getActiveConversation, getContact, setTyping } from '../store';
 import { clear, h, icon, toast } from '../dom';
 import { formatTime, dayLabel, sameDay } from '../format';
-import { icBack, icPencil, icPlus, icSend, icTick1, icTick2, icClip } from '../icons';
+import { icBack, icPencil, icPlus, icSend, icTick1, icTick2, icClip, icTyping } from '../icons';
 import { pickImage, compressImage } from '../image';
 
 export interface ChatHandle {
@@ -79,6 +79,11 @@ export function createChatApp(opts: {
     refreshEditUI();
     renderList();
   });
+  const typingBtn = h('button', { class: 'head-btn', type: 'button', title: 'Toggle typing indicator' }, icon(icTyping));
+  typingBtn.addEventListener('click', () => {
+    const c = getActiveConversation();
+    if (c) setTyping(c.contactId, !c.typing);
+  });
 
   const header = h(
     'div',
@@ -86,7 +91,7 @@ export function createChatApp(opts: {
     backBtn,
     avatarEl,
     headInfo,
-    h('div', { class: 'head-actions' }, addBtn, editBtn),
+    h('div', { class: 'head-actions' }, addBtn, editBtn, typingBtn),
   );
 
   const list = h('div', { class: 'chat-list' });
@@ -155,6 +160,7 @@ export function createChatApp(opts: {
     el.classList.toggle('editing', editMode);
     addBtn.hidden = !editMode;
     editBtn.classList.toggle('on', editMode);
+    typingBtn.hidden = !editMode;
   }
 
   function renderList(): void {
@@ -167,7 +173,7 @@ export function createChatApp(opts: {
       return;
     }
     nameEl.textContent = contact.name;
-    statusEl.textContent = contact.status;
+    statusEl.textContent = conv.typing ? 'typing…' : contact.status;
     if (contact.avatar) {
       avatarEl.textContent = '';
       avatarEl.style.background = `center/cover url("${contact.avatar}")`;
@@ -185,6 +191,15 @@ export function createChatApp(opts: {
       }
       prev = m.timestamp;
       list.append(bubbleEl(m));
+    }
+    typingBtn.classList.toggle('on', !!conv.typing);
+    if (conv.typing) {
+      // Scene element, not a message: pulsing dots bubble at the end.
+      const row = h('div', { class: 'msg-row them' });
+      const dots = h('div', { class: 'bubble them typing-bubble' });
+      dots.append(h('span', { class: 'tdot' }), h('span', { class: 'tdot' }), h('span', { class: 'tdot' }));
+      row.append(dots);
+      list.append(row);
     }
     scroll.scrollTop = scroll.scrollHeight;
   }

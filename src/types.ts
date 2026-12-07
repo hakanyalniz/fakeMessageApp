@@ -31,6 +31,8 @@ export interface Contact {
 export interface Conversation {
   contactId: string;
   messages: Message[];
+  /** Scene flag: contact is "typing" (header text + dots bubble). */
+  typing?: boolean;
 }
 
 export interface AppState {

@@ -132,15 +132,21 @@ Data model sketch:
   photo viewer with scroll zoom + drag pan, Photos/Gallery app, and the
   WhatsApp-style timestamp notch.
 - **Phase 4 — Extras (nice-to-haves)** — in progress
-  - **Step 1 — Multiple conversations** — DONE (v0.4.0). State reshaped to
+  - **Step 1 — Multiple conversations** — DONE (v0.4.1). State reshaped to
     `contacts[] + conversations[]` (v2 save key, v1 saves migrate
     losslessly). New WhatsApp-style chat-list screen (last-message
     previews, times, "+" picker of contacts without a chat, pencil remove
     mode) and a Contacts app (add/remove people by name + number). The
     chat, edit sheet, profile screen and gallery are conversation-aware;
     contact info now also edits the phone number. Seed keeps Deniz only.
-  - Remaining: typing indicators, read receipts, PNG export, more phone
-    models, sound effects.
+  - **Step 2 — Favicon & typing indicators** — DONE (v0.4.2). SVG favicon
+    (public/favicon.svg, linked in index.html with a theme-color meta);
+    per-conversation `typing` flag; the header shows "typing…" and a
+    pulsing three-dot bubble ends the chat. The toggle lives inside edit
+    mode (third header icon) so the pristine header stays clean, while the
+    typing state persists after edit mode is off. Designed so the future
+    auto-messages flow can reuse the same flag (typing → deliver → clear).
+  - Remaining: read receipts, PNG export, more phone models, sound effects.
 - **Future idea — Folder-backed Gallery app** *(proposed 2026-12-05)*
   The user selects a folder on their computer (via the File System Access
   API, `showDirectoryPicker`), and the images inside it can be viewed from
@@ -203,12 +209,15 @@ Data model sketch:
   toggle in Settings. *(Agreed: toggle option.)*
 - **Conversations**: single chat with one contact in Phase 1; chat-list
   screen with multiple chats expands later. *(Agreed.)* Delivered in
-  Phase 4 step 1 (v0.4.0).
+  Phase 4 step 1 (v0.4.1).
 - **Removing a chat vs. a contact**: removing a conversation from the
   WhatsApp list only deletes the chat — the person stays in the Contacts
   app and can be re-added with "+". Removing a contact in the Contacts
   app deletes both the contact and their chat. Seed data keeps Deniz
   only (with a fake phone number). *(Agreed 2026-12-06.)*
+- **Versioning policy**: phase = minor bump (0.4.x → 0.5.x → …); each step
+  inside a phase = patch bump. Phase 4 record: 0.4.1 multiple
+  conversations, 0.4.2 favicon & typing indicators. *(Agreed 2026-12-08.)*
 - **JSON export/import**: included in Phase 3 (v0.3.0). *(Agreed.)*
 - **Disclaimer**: subtle "simulation tool" note in the About app. *(Agreed.)*
 - **Phase 1 now also includes minimal Settings & About apps** so the phone
