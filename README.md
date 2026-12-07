@@ -8,7 +8,7 @@ position, and fully editable behind the scenes.
 > **Disclaimer:** FakeChat Studio is a simulation tool. Everything created
 > with it is fictional. Please use it responsibly and ethically.
 
-## Features (v0.4.0 — Phase 1–4)
+## Features (v0.4.3 — Phase 1–4)
 
 - **Phone shell** — a realistic phone centered on a dark-gray stage
   (frosted dark glass and solid black also available). Drag it anywhere by
@@ -48,6 +48,11 @@ position, and fully editable behind the scenes.
   the end of the chat; the state survives leaving edit mode and is meant to
   be reused by the future auto-messages flow.
 - **Favicon** — teal chat-bubble badge in the browser tab.
+- **Read receipts** — messages you send from the composer tick sent →
+  delivered → read on their own (Settings → Messaging toggle, on by
+  default); ticks you authored in edit mode are never touched.
+- **PNG export** — the side button on the phone's right edge saves the
+  current screen (bezel included) as a 2× PNG.
 - **Composer** — type and send messages like a real chat. Enter sends,
   Shift+Enter adds a line break, and the input auto-grows.
 - **Edit mode** — a toggle in the chat header. When on, bubbles get dashed
@@ -128,8 +133,8 @@ src/
 - ~~**Phase 3 — Settings & About expansion:** JSON export/import.~~
   **Done in v0.3.0.**
 - **Phase 4 — Extras:** ~~multiple conversations~~ (done in v0.4.1),
-  ~~favicon & typing indicators~~ (done in v0.4.2), read-receipt
-  simulation, PNG export, more phone models, sound effects.
+  ~~favicon & typing indicators~~ (done in v0.4.2), ~~read receipts & PNG
+  export~~ (done in v0.4.3), more phone models, sound effects.
 - **Future idea — Folder-backed Gallery:** select a folder on your
   computer and browse its images from the phone's Photos app
   (File System Access API, with a file-picker fallback).

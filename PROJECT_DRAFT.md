@@ -146,7 +146,20 @@ Data model sketch:
     mode (third header icon) so the pristine header stays clean, while the
     typing state persists after edit mode is off. Designed so the future
     auto-messages flow can reuse the same flag (typing → deliver → clear).
-  - Remaining: read receipts, PNG export, more phone models, sound effects.
+  - **Step 3 — Read receipts & PNG export** — DONE (v0.4.3). Composer-sent
+    messages tick sent → delivered → read on their own (Settings → Messaging
+    toggle, default on); authored/seeded/edited ticks are never touched, so
+    staged conversations keep exactly the ticks they were given. The phone's
+    right edge gained a side button that rasterizes the phone (bezel + current
+    screen, transparent outside) to a 2× PNG via an SVG foreignObject with the
+    app stylesheet embedded — no runtime dependencies.
+    Follow-ups (still 0.4.3): the SVG is handed to the canvas as a data URL
+    (Chromium taints canvases drawing blob-URL SVG images) and animations
+    are frozen in the raster (the SVG image starts at t=0, where the
+    screen-in fade would capture the active screen at opacity 0); the
+    sheet's time input carries seconds so staged messages keep true send
+    order within a minute.
+  - Remaining: more phone models, sound effects.
 - **Future idea — Folder-backed Gallery app** *(proposed 2026-12-05)*
   The user selects a folder on their computer (via the File System Access
   API, `showDirectoryPicker`), and the images inside it can be viewed from
@@ -217,7 +230,18 @@ Data model sketch:
   only (with a fake phone number). *(Agreed 2026-12-06.)*
 - **Versioning policy**: phase = minor bump (0.4.x → 0.5.x → …); each step
   inside a phase = patch bump. Phase 4 record: 0.4.1 multiple
-  conversations, 0.4.2 favicon & typing indicators. *(Agreed 2026-12-08.)*
+  conversations, 0.4.2 favicon & typing indicators, 0.4.3 read receipts &
+  PNG export. *(Agreed 2026-12-08.)* Bug fixes inside a phase do not bump
+  the version.
+- **Read-receipt scope**: the tick simulation only advances composer-sent
+  messages created with the default tick; seeded, staged and edited ticks
+  stay as authored so screenshots keep their intended state. A bulk "mark
+  all as read" was discussed and deferred (it would only help authored
+  conversations — niche). *(Agreed 2026-12-08.)*
+- **PNG export approach**: dependency-free SVG foreignObject rasterization
+  with the app stylesheet embedded in the SVG; the trigger is a side hardware
+  button on the phone frame so the export always matches the visible screen.
+  *(Agreed 2026-12-08.)*
 - **JSON export/import**: included in Phase 3 (v0.3.0). *(Agreed.)*
 - **Disclaimer**: subtle "simulation tool" note in the About app. *(Agreed.)*
 - **Phase 1 now also includes minimal Settings & About apps** so the phone

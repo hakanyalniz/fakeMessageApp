@@ -11,7 +11,7 @@ export function createAboutApp(onBack: () => void): HTMLElement {
     { class: 'about-body' },
     icon(icWhatsAppApp, 'about-logo icon-whatsapp'),
     h('h1', { class: 'about-name' }, 'FakeChat Studio'),
-    h('div', { class: 'about-version' }, 'Version 0.4.2 — Phase 4'),
+    h('div', { class: 'about-version' }, 'Version 0.4.3 — Phase 4'),
     h(
       'p',
       { class: 'about-desc' },

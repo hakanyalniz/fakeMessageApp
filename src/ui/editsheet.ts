@@ -23,7 +23,10 @@ export function createEditSheet(): EditSheet {
   const seg = h('div', { class: 'seg' }, youBtn, themBtn);
 
   const textArea = h('textarea', { rows: '3', placeholder: 'Message text (optional if there is an image)' });
-  const timeInput = h('input', { type: 'datetime-local' });
+  // step=1 keeps seconds in the value: minute-precision stamps would make
+  // messages staged within the same minute sort before earlier composer
+  // sends (the chat list sorts by timestamp).
+  const timeInput = h('input', { type: 'datetime-local', step: '1' });
 
   const tickSel = h(
     'select',

@@ -17,6 +17,7 @@ export interface DeviceSettings {
   battery: number; // 0-100
   charging: boolean;
   carrier: string;
+  readReceipts: boolean;
 }
 
 export interface Contact {

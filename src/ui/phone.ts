@@ -19,6 +19,7 @@ export interface Phone {
   screensEl: HTMLElement;
   statusBar: StatusBar;
   indicator: HTMLElement;
+  sideBtn: HTMLElement;
   setScreen(name: ScreenName): void;
   getScreen(): ScreenName;
 }
@@ -34,7 +35,8 @@ export function createPhone(): Phone {
   const indicator = h('div', { class: 'home-indicator', title: 'Go home' });
   const screenEl = h('div', { class: 'phone-screen', 'data-screen': 'home' });
   screenEl.append(statusBar.el, screensEl, camera, indicator);
-  const el = h('div', { class: 'phone' }, screenEl);
+  const sideBtn = h('button', { class: 'phone-side-btn', type: 'button', title: 'Save this screen as PNG' });
+  const el = h('div', { class: 'phone' }, screenEl, sideBtn);
 
   function apply(): void {
     el.style.transform = `translate(calc(-50% + ${ox}px), calc(-50% + ${oy}px))`;
@@ -78,6 +80,7 @@ export function createPhone(): Phone {
     screensEl,
     statusBar,
     indicator,
+    sideBtn,
     setScreen,
     getScreen: () => current,
   };

@@ -1,6 +1,6 @@
 import './style.css';
 import { getState, subscribe, setActiveChat, getActiveConversation } from './store';
-import { h } from './dom';
+import { h, toast } from './dom';
 import { createPhone } from './ui/phone';
 import { createHomeScreen } from './ui/homescreen';
 import { createChatListApp } from './ui/chatlist';
@@ -12,6 +12,7 @@ import { createProfileApp } from './ui/profile';
 import { createGalleryApp } from './ui/gallery';
 import { createLightbox } from './ui/lightbox';
 import { createEditSheet } from './ui/editsheet';
+import { exportPhonePng } from './export';
 
 const stage = h('div', { class: 'stage', 'data-theme': getState().theme });
 const phone = createPhone();
@@ -69,6 +70,12 @@ phone.screenEl.append(lightbox.el, sheet.el);
 phone.setScreen('home');
 
 phone.indicator.addEventListener('click', () => phone.setScreen('home'));
+
+phone.sideBtn.addEventListener('click', () => {
+  exportPhonePng(phone.el, phone.getScreen())
+    .then(() => toast('PNG saved.'))
+    .catch((err: unknown) => toast(err instanceof Error ? err.message : 'PNG export failed.'));
+});
 
 subscribe(() => {
   phone.statusBar.update();

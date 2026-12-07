@@ -27,7 +27,7 @@ function seed(): AppState {
   return {
     contacts: [{ id: DENIZ_ID, name: 'Deniz', number: DENIZ_NUMBER, status: 'online' }],
     conversations: [{ contactId: DENIZ_ID, messages }],
-    device: { clockFrozen: false, frozenTime: '21:30', battery: 82, charging: false, carrier: 'Turkcell' },
+    device: { clockFrozen: false, frozenTime: '21:30', battery: 82, charging: false, carrier: 'Turkcell', readReceipts: true },
     theme: 'gray',
   };
 }
@@ -42,6 +42,12 @@ function isValidV2(p: unknown): p is AppState {
     !!v.device &&
     !!v.theme
   );
+}
+
+// Old saves predate some device fields; fill them in instead of migrating.
+function withDefaults(s: AppState): AppState {
+  if (s.device.readReceipts === undefined) s.device.readReceipts = true;
+  return s;
 }
 
 // Converts a v1 save (single conversation: messages + contact) into v2.
@@ -80,7 +86,7 @@ function load(): AppState {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const parsed: unknown = JSON.parse(raw);
-      if (isValidV2(parsed)) return parsed;
+      if (isValidV2(parsed)) return withDefaults(parsed);
     }
   } catch {
     // corrupted save — fall through to legacy/seed
@@ -88,7 +94,7 @@ function load(): AppState {
   const legacy = localStorage.getItem(LEGACY_KEY);
   if (legacy) {
     const migrated = migrateV1(legacy);
-    if (migrated) return migrated;
+    if (migrated) return withDefaults(migrated);
   }
   return seed();
 }
@@ -183,13 +189,35 @@ export function addMessage(
   image?: string,
 ): void {
   if (!activeChatId) return;
+  const id = uid();
   update((s) => {
     const conv = s.conversations.find((c) => c.contactId === activeChatId);
     if (!conv) return;
-    const m: Message = { id: uid(), side, text, timestamp, tick };
+    const m: Message = { id, side, text, timestamp, tick };
     if (image) m.image = image;
     conv.messages.push(m);
   });
+  // Read-receipt simulation: composer-sent messages tick sent → delivered →
+  // read on their own, like a real chat. Only messages created here with the
+  // default tick are touched; authored/seeded/edited ticks stay as authored.
+  if (side === 'me' && tick === 'sent' && state.device.readReceipts) {
+    scheduleTick(id, 1_000, 'sent', 'delivered');
+    scheduleTick(id, 2_500, 'delivered', 'read');
+  }
+}
+
+function scheduleTick(id: string, delayMs: number, from: Tick, to: Tick): void {
+  window.setTimeout(() => {
+    update((s) => {
+      for (const conv of s.conversations) {
+        const m = conv.messages.find((x) => x.id === id);
+        if (m && m.tick === from) {
+          m.tick = to;
+          return;
+        }
+      }
+    });
+  }, delayMs);
 }
 
 export function deleteMessage(id: string): void {
@@ -296,7 +324,7 @@ export function resetAll(): void {
 // Returns false when the data doesn't look like a FakeChat export.
 export function replaceState(data: unknown): boolean {
   if (isValidV2(data)) {
-    state = data;
+    state = withDefaults(data);
     activeChatId = null;
     persist();
     emit();
@@ -305,7 +333,7 @@ export function replaceState(data: unknown): boolean {
   try {
     const migrated = migrateV1(JSON.stringify(data));
     if (!migrated) return false;
-    state = migrated;
+    state = withDefaults(migrated);
     activeChatId = null;
     persist();
     emit();
