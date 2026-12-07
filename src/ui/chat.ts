@@ -91,7 +91,7 @@ export function createChatApp(opts: {
     backBtn,
     avatarEl,
     headInfo,
-    h('div', { class: 'head-actions' }, addBtn, editBtn, typingBtn),
+    h('div', { class: 'head-actions' }, addBtn, typingBtn, editBtn),
   );
 
   const list = h('div', { class: 'chat-list' });
