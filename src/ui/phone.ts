@@ -35,6 +35,12 @@ export function createPhone(): Phone {
   const indicator = h('div', { class: 'home-indicator', title: 'Go home' });
   const screenEl = h('div', { class: 'phone-screen', 'data-screen': 'home' });
   screenEl.append(statusBar.el, screensEl, camera, indicator);
+  // The screen itself must never scroll (inner lists carry their own scrollers):
+  // a stray scroll-into-view would shift the absolute sheet roots upward and
+  // expose closed sheets in the gap beneath the open one.
+  screenEl.addEventListener('scroll', () => {
+    screenEl.scrollTop = 0;
+  });
   const sideBtn = h('button', { class: 'phone-side-btn', type: 'button', title: 'Save this screen as PNG' });
   const el = h('div', { class: 'phone' }, screenEl, sideBtn);
 

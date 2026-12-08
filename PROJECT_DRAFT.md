@@ -159,6 +159,16 @@ Data model sketch:
     screen-in fade would capture the active screen at opacity 0); the
     sheet's time input carries seconds so staged messages keep true send
     order within a minute.
+  - **Step 4 — Authored ticks stay authored & WhatsApp cog sheet** — DONE
+    (v0.4.4). The read-receipt simulation now fires only for composer-sent
+    messages: `addMessage` gained an explicit `simulate` flag (default on)
+    and the edit sheet passes `false`, so a staged message keeps exactly the
+    tick it was given instead of ticking to blue on its own. A cog button in
+    the WhatsApp headers (chat list: right of +/pencil; open chat: right of
+    the pencil, and unmoved when edit mode extends +/typing to the left)
+    opens a bottom sheet with the WhatsApp-side settings — currently the
+    Messaging section (read receipts) mirrored onto the same store fields as
+    the phone Settings app; further entries to follow.
   - Remaining: more phone models, sound effects.
 - **Future idea — Folder-backed Gallery app** *(proposed 2026-12-05)*
   The user selects a folder on their computer (via the File System Access

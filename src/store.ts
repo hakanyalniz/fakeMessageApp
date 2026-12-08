@@ -187,6 +187,7 @@ export function addMessage(
   timestamp = Date.now(),
   tick: Tick = 'sent',
   image?: string,
+  simulate = true,
 ): void {
   if (!activeChatId) return;
   const id = uid();
@@ -198,9 +199,10 @@ export function addMessage(
     conv.messages.push(m);
   });
   // Read-receipt simulation: composer-sent messages tick sent → delivered →
-  // read on their own, like a real chat. Only messages created here with the
-  // default tick are touched; authored/seeded/edited ticks stay as authored.
-  if (side === 'me' && tick === 'sent' && state.device.readReceipts) {
+  // read on their own, like a real chat. The composer leaves `simulate` on
+  // (the default); messages staged in the edit sheet pass `false`, so an
+  // authored tick — including the default 'sent' — is never advanced.
+  if (simulate && side === 'me' && tick === 'sent' && state.device.readReceipts) {
     scheduleTick(id, 1_000, 'sent', 'delivered');
     scheduleTick(id, 2_500, 'delivered', 'read');
   }

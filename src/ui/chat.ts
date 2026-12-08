@@ -2,7 +2,7 @@ import type { Message } from '../types';
 import { addMessage, findMessage, getActiveConversation, getContact, setTyping } from '../store';
 import { clear, h, icon, toast } from '../dom';
 import { formatTime, dayLabel, sameDay } from '../format';
-import { icBack, icPencil, icPlus, icSend, icTick1, icTick2, icClip, icTyping } from '../icons';
+import { icBack, icPencil, icPlus, icSend, icTick1, icTick2, icClip, icTyping, icCog } from '../icons';
 import { pickImage, compressImage } from '../image';
 
 export interface ChatHandle {
@@ -58,6 +58,7 @@ export function createChatApp(opts: {
   onAdd: () => void;
   onProfile: () => void;
   onImage: (src: string) => void;
+  onChatSettings: () => void;
 }): ChatHandle {
   let editMode = false;
 
@@ -84,6 +85,10 @@ export function createChatApp(opts: {
     const c = getActiveConversation();
     if (c) setTyping(c.contactId, !c.typing);
   });
+  // Cog sits right of the pencil: edit mode extends +/typing to the left of
+  // the pencil, so neither the pencil nor the cog moves when it toggles.
+  const cogBtn = h('button', { class: 'head-btn', type: 'button', title: 'WhatsApp settings' }, icon(icCog));
+  cogBtn.addEventListener('click', opts.onChatSettings);
 
   const header = h(
     'div',
@@ -91,7 +96,7 @@ export function createChatApp(opts: {
     backBtn,
     avatarEl,
     headInfo,
-    h('div', { class: 'head-actions' }, addBtn, typingBtn, editBtn),
+    h('div', { class: 'head-actions' }, addBtn, typingBtn, editBtn, cogBtn),
   );
 
   const list = h('div', { class: 'chat-list' });

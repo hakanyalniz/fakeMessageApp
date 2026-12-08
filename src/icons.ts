@@ -18,6 +18,11 @@ export const icPlus = svg(
   '<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
 );
 
+export const icCog = svg(
+  '<path d="M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.11-1.65a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.61-.22l-2.49 1a7.3 7.3 0 0 0-1.62-.94l-.38-2.65A.5.5 0 0 0 13.77 2h-4a.5.5 0 0 0-.5.42l-.38 2.65c-.58.24-1.13.55-1.62.94l-2.49-1a.5.5 0 0 0-.61.22l-2 3.46a.5.5 0 0 0 .12.64l2.11 1.65a7.07 7.07 0 0 0 0 1.88l-2.11 1.65a.5.5 0 0 0-.12.64l2 3.46c.14.24.42.34.61.22l2.49-1c.49.39 1.04.7 1.62.94l.38 2.65a.5.5 0 0 0 .5.42h4a.5.5 0 0 0 .5-.42l.38-2.65c.58-.24 1.13-.55 1.62-.94l2.49 1c.24.1.5 0 .61-.22l2-3.46a.5.5 0 0 0-.12-.64l-2.11-1.65z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>' +
+    '<circle cx="11.77" cy="12" r="3.1" stroke="currentColor" stroke-width="1.7"/>',
+);
+
 export const icTrash = svg(
   '<path d="M4.5 6.8h15M9.6 6.8V5c0-.7.6-1.3 1.3-1.3h2.2c.7 0 1.3.6 1.3 1.3v1.8M6.8 6.8l.8 12c.06 1 .9 1.7 1.9 1.7h5c1 0 1.84-.7 1.9-1.7l.8-12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
 );

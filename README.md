@@ -8,7 +8,7 @@ position, and fully editable behind the scenes.
 > **Disclaimer:** FakeChat Studio is a simulation tool. Everything created
 > with it is fictional. Please use it responsibly and ethically.
 
-## Features (v0.4.3 — Phase 1–4)
+## Features (v0.4.4 — Phase 1–4)
 
 - **Phone shell** — a realistic phone centered on a dark-gray stage
   (frosted dark glass and solid black also available). Drag it anywhere by

@@ -129,7 +129,10 @@ export function createEditSheet(): EditSheet {
     refreshImg();
     overlay.classList.add('open');
     sheet.classList.add('open');
-    textArea.focus();
+    // preventScroll: the sheet slides in from below the fold; a plain focus()
+    // makes the browser scroll the overflow:hidden phone screen to reach the
+    // textarea, which shifts every absolutely-positioned sheet root upward.
+    textArea.focus({ preventScroll: true });
   }
 
   overlay.addEventListener('click', close);
@@ -144,7 +147,7 @@ export function createEditSheet(): EditSheet {
     const text = textArea.value.trim();
     if (!text && !image) {
       toast('Add some text or an image first.');
-      textArea.focus();
+      textArea.focus({ preventScroll: true });
       return;
     }
     const timestamp = fromLocalInput(timeInput.value);
@@ -161,7 +164,9 @@ export function createEditSheet(): EditSheet {
         }
       });
     } else {
-      addMessage(side, text, timestamp, tick, image);
+      // Staged/authored message: the read-receipt simulation must not touch
+      // the tick chosen here, whatever it is.
+      addMessage(side, text, timestamp, tick, image, false);
     }
     close();
   });

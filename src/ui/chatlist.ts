@@ -3,7 +3,7 @@ import { getState, getContact, startConversation, removeConversation } from '../
 import { h, icon } from '../dom';
 import { formatTime, dayLabel, sameDay } from '../format';
 import { initials, avatarColor } from './chat';
-import { icBack, icPlus, icPencil, icTrash } from '../icons';
+import { icBack, icPlus, icPencil, icTrash, icCog } from '../icons';
 
 export interface ChatListHandle {
   el: HTMLElement;
@@ -28,6 +28,7 @@ export function createChatListApp(opts: {
   onOpenChat: (contactId: string) => void;
   onOpenContacts: () => void;
   onBack: () => void;
+  onChatSettings: () => void;
 }): ChatListHandle {
   let editMode = false;
 
@@ -35,12 +36,14 @@ export function createChatListApp(opts: {
   backBtn.addEventListener('click', opts.onBack);
   const addBtn = h('button', { class: 'head-btn', type: 'button', title: 'New chat' }, icon(icPlus));
   const editBtn = h('button', { class: 'head-btn', type: 'button', title: 'Edit chat list' }, icon(icPencil));
+  const cogBtn = h('button', { class: 'head-btn', type: 'button', title: 'WhatsApp settings' }, icon(icCog));
+  cogBtn.addEventListener('click', opts.onChatSettings);
   const header = h(
     'div',
     { class: 'app-header' },
     backBtn,
     h('div', { class: 'head-title' }, 'WhatsApp'),
-    h('div', { class: 'head-actions' }, addBtn, editBtn),
+    h('div', { class: 'head-actions' }, addBtn, editBtn, cogBtn),
   );
 
   const rows = h('div', { class: 'cl-rows' });

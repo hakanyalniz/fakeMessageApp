@@ -578,6 +578,15 @@ input[type='radio'] { accent-color: #008069; width: 17px; height: 17px; }
 .sheet-actions .btn { flex: 1; }
 .sheet-actions .btn-danger { flex: 0 0 auto; }
 
+/* Chat-settings sheet (cog in the WhatsApp headers): reuses the Settings
+   app's section/row/switch classes inside the bottom sheet; the sheet's own
+   horizontal padding would double up with the rows', so the rows align to
+   the sheet content edges instead. */
+.cs-body { overflow-y: auto; }
+.cs-body .set-section,
+.cs-body .set-row,
+.cs-body .set-note { padding-left: 0; padding-right: 0; }
+
 /* ============ home indicator ============ */
 .home-indicator {
   position: absolute;

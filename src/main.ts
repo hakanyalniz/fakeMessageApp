@@ -12,6 +12,7 @@ import { createProfileApp } from './ui/profile';
 import { createGalleryApp } from './ui/gallery';
 import { createLightbox } from './ui/lightbox';
 import { createEditSheet } from './ui/editsheet';
+import { createChatSettingsSheet } from './ui/chatsettings';
 import { exportPhonePng } from './export';
 
 const stage = h('div', { class: 'stage', 'data-theme': getState().theme });
@@ -21,6 +22,7 @@ document.getElementById('app')!.append(stage);
 
 const sheet = createEditSheet();
 const lightbox = createLightbox();
+const chatSettings = createChatSettingsSheet();
 
 const home = createHomeScreen((name) => phone.setScreen(name));
 const chats = createChatListApp({
@@ -30,6 +32,7 @@ const chats = createChatListApp({
   },
   onOpenContacts: () => phone.setScreen('contacts'),
   onBack: () => phone.setScreen('home'),
+  onChatSettings: () => chatSettings.open(),
 });
 const chat = createChatApp({
   onBack: () => phone.setScreen('chats'),
@@ -37,6 +40,7 @@ const chat = createChatApp({
   onAdd: () => sheet.open(null),
   onProfile: () => phone.setScreen('profile'),
   onImage: (src) => lightbox.show(src),
+  onChatSettings: () => chatSettings.open(),
 });
 let editorContactId: string | null = null;
 
@@ -66,7 +70,7 @@ function openContactEditor(id: string): void {
 }
 
 phone.screensEl.append(home.el, chats.el, chat.el, contacts.el, settings.el, about, profile.el, contactEdit.el, gallery.el);
-phone.screenEl.append(lightbox.el, sheet.el);
+phone.screenEl.append(lightbox.el, sheet.el, chatSettings.el);
 phone.setScreen('home');
 
 phone.indicator.addEventListener('click', () => phone.setScreen('home'));
