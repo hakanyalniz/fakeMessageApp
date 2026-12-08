@@ -81,18 +81,6 @@ export function createSettingsApp(onBack: () => void): SettingsHandle {
     row('Carrier', carrier),
   );
 
-  // --- Messaging ---
-  const readReceipts = toggle(
-    () => getState().device.readReceipts !== false,
-    (v) => update((s) => { s.device.readReceipts = v; }),
-  );
-
-  body.append(
-    section('MESSAGING'),
-    row('Read receipts', readReceipts.label),
-    h('div', { class: 'set-note' }, 'When on, messages you send tick sent → delivered → read on their own, like a real chat.'),
-  );
-
   // --- Appearance ---
   const themeInputs: HTMLInputElement[] = [];
   const themeRows: HTMLElement[] = [];
@@ -189,7 +177,6 @@ export function createSettingsApp(onBack: () => void): SettingsHandle {
     if (document.activeElement !== batteryRange) batteryRange.value = String(device.battery);
     batteryVal.textContent = `${device.battery}%`;
     if (document.activeElement !== charging.input) charging.input.checked = device.charging;
-    if (document.activeElement !== readReceipts.input) readReceipts.input.checked = device.readReceipts !== false;
     if (document.activeElement !== carrier) carrier.value = device.carrier;
     for (const r of themeInputs) r.checked = r.value === theme;
     if (wallpaper) {

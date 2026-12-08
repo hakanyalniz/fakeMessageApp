@@ -49,7 +49,7 @@ position, and fully editable behind the scenes.
   be reused by the future auto-messages flow.
 - **Favicon** — teal chat-bubble badge in the browser tab.
 - **Read receipts** — messages you send from the composer tick sent →
-  delivered → read on their own (Settings → Messaging toggle, on by
+  delivered → read on their own (WhatsApp cog → Messaging toggle, on by
   default); ticks you authored in edit mode are never touched.
 - **PNG export** — the side button on the phone's right edge saves the
   current screen (bezel included) as a 2× PNG.
