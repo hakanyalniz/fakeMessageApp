@@ -14,6 +14,7 @@ import { createLightbox } from './ui/lightbox';
 import { createEditSheet } from './ui/editsheet';
 import { createChatSettingsSheet } from './ui/chatsettings';
 import { exportPhonePng } from './export';
+import { installSfxDelegate } from './sfx';
 
 const stage = h('div', { class: 'stage', 'data-theme': getState().theme });
 const phone = createPhone();
@@ -71,6 +72,7 @@ function openContactEditor(id: string): void {
 
 phone.screensEl.append(home.el, chats.el, chat.el, contacts.el, settings.el, about, profile.el, contactEdit.el, gallery.el);
 phone.screenEl.append(lightbox.el, sheet.el, chatSettings.el);
+installSfxDelegate(phone.screenEl);
 phone.setScreen('home');
 
 phone.indicator.addEventListener('click', () => phone.setScreen('home'));

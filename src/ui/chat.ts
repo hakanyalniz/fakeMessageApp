@@ -4,6 +4,7 @@ import { clear, h, icon, toast } from '../dom';
 import { formatTime, dayLabel, sameDay } from '../format';
 import { icBack, icPencil, icPlus, icSend, icTick1, icTick2, icClip, icTyping, icCog } from '../icons';
 import { pickImage, compressImage } from '../image';
+import { playSfx } from '../sfx';
 
 export interface ChatHandle {
   el: HTMLElement;
@@ -135,6 +136,7 @@ export function createChatApp(opts: {
     const text = textarea.value.trim();
     if (!text) return;
     addMessage('me', text);
+    playSfx('send');
     textarea.value = '';
     autoGrow();
     textarea.focus();

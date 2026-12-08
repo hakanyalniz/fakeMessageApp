@@ -81,6 +81,20 @@ export function createSettingsApp(onBack: () => void): SettingsHandle {
     row('Carrier', carrier),
   );
 
+  // --- Sound ---
+  const soundRange = h('input', { class: 'set-range', type: 'range', min: '0', max: '100', step: '5' });
+  const soundVal = h('span', { class: 'set-val' });
+  soundRange.addEventListener('input', () => {
+    soundVal.textContent = `${soundRange.value}%`;
+    update((s) => { s.device.soundVolume = Number(soundRange.value); });
+  });
+
+  body.append(
+    section('SOUND'),
+    row('Phone sound', soundRange, soundVal),
+    h('div', { class: 'set-note' }, 'Volume for the phone\'s click, send and app-open sounds. Drag to 0 to mute.'),
+  );
+
   // --- Appearance ---
   const themeInputs: HTMLInputElement[] = [];
   const themeRows: HTMLElement[] = [];
@@ -177,6 +191,8 @@ export function createSettingsApp(onBack: () => void): SettingsHandle {
     if (document.activeElement !== batteryRange) batteryRange.value = String(device.battery);
     batteryVal.textContent = `${device.battery}%`;
     if (document.activeElement !== charging.input) charging.input.checked = device.charging;
+    if (document.activeElement !== soundRange) soundRange.value = String(device.soundVolume);
+    soundVal.textContent = `${device.soundVolume}%`;
     if (document.activeElement !== carrier) carrier.value = device.carrier;
     for (const r of themeInputs) r.checked = r.value === theme;
     if (wallpaper) {

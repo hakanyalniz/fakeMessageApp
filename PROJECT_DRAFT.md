@@ -170,7 +170,14 @@ Data model sketch:
     Messaging section (read receipts), which is its single home (the
     duplicate Messaging section was removed from the phone Settings app);
     further entries to follow.
-  - Remaining: more phone models, sound effects.
+  - **Step 5 — Sound effects & phone volume** — DONE (v0.4.5). Three tiny
+    synthesized cues (button click, message send, app open) live as WAV
+    assets in `public/sfx/` (regenerate with `node scripts/gen-sfx.mjs`)
+    and play through a lazily-created AudioContext scaled by a master
+    volume; one delegated click listener on the phone screen fires the
+    click/open cues while the composer send plays its own (Enter included).
+    Settings gained a Sound section with a 0–100 volume slider; 0 mutes.
+  - Remaining: more phone models.
 - **Future idea — Folder-backed Gallery app** *(proposed 2026-12-05)*
   The user selects a folder on their computer (via the File System Access
   API, `showDirectoryPicker`), and the images inside it can be viewed from

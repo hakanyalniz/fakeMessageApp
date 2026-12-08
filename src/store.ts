@@ -27,7 +27,7 @@ function seed(): AppState {
   return {
     contacts: [{ id: DENIZ_ID, name: 'Deniz', number: DENIZ_NUMBER, status: 'online' }],
     conversations: [{ contactId: DENIZ_ID, messages }],
-    device: { clockFrozen: false, frozenTime: '21:30', battery: 82, charging: false, carrier: 'Turkcell', readReceipts: true },
+    device: { clockFrozen: false, frozenTime: '21:30', battery: 82, charging: false, carrier: 'Turkcell', readReceipts: true, soundVolume: 70 },
     theme: 'gray',
   };
 }
@@ -47,6 +47,7 @@ function isValidV2(p: unknown): p is AppState {
 // Old saves predate some device fields; fill them in instead of migrating.
 function withDefaults(s: AppState): AppState {
   if (s.device.readReceipts === undefined) s.device.readReceipts = true;
+  if (s.device.soundVolume === undefined) s.device.soundVolume = 70;
   return s;
 }
 

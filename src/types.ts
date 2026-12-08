@@ -18,6 +18,7 @@ export interface DeviceSettings {
   charging: boolean;
   carrier: string;
   readReceipts: boolean;
+  soundVolume: number; // 0-100, 0 mutes the phone
 }
 
 export interface Contact {
